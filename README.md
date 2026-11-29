@@ -1,6 +1,10 @@
 # 🍋 Yuzu (柚子)
 
-> **Modern, rule-based proxy & tunnel client for iOS**, designed in harmony with the **Mikan** / **Kabosu** ecosystem while respecting independent branding and licensing guidelines.
+> **Unofficial, modern rule-based proxy & tunnel client for iOS**, compatible with the **Mikan** / **Kabosu** ecosystem while respecting independent branding and trademark guidelines.
+
+> [!NOTE]
+> **Неофициальный клиент / Unofficial Client:**
+> Yuzu is an **independent, unofficial community-developed client** for iOS compatible with Mikan Panel and Citrus core. This project is not officially affiliated with, endorsed by, or sponsored by `getmikan` or the authors of Mikan.
 
 ![iOS 16+](https://img.shields.io/badge/iOS-16.0%2B-yellow?style=flat-square&logo=apple)
 ![Swift 5.9](https://img.shields.io/badge/Swift-5.9-F05138?style=flat-square&logo=swift)

@@ -54,11 +54,21 @@ public struct SettingsView: View {
                 
                 Section(header: Text("About & Independence")) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(YuzuConstants.appName)
-                            .font(.system(size: 16, weight: .bold))
-                            .foregroundColor(YuzuTheme.primaryYuzu)
+                        HStack(spacing: 8) {
+                            Text(YuzuConstants.appName)
+                                .font(.system(size: 16, weight: .bold))
+                                .foregroundColor(YuzuTheme.primaryYuzu)
+                            
+                            Text("Unofficial Client")
+                                .font(.system(size: 10, weight: .bold))
+                                .foregroundColor(YuzuTheme.primaryYuzu)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(YuzuTheme.primaryYuzu.opacity(0.15))
+                                .cornerRadius(6)
+                        }
                         
-                        Text("Yuzu is an independent, open-source rule-based tunnel client for iOS, compatible with Mikan Panel and the Citrus core ecosystem.")
+                        Text("Yuzu is an unofficial, independent open-source rule-based tunnel client for iOS, compatible with Mikan Panel and the Citrus core ecosystem.")
                             .font(.system(size: 13))
                             .foregroundColor(.secondary)
                         
