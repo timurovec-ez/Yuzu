@@ -1,0 +1,54 @@
+name: Build Iyokan iOS
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build & Test iOS Project
+    runs-on: macos-14
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Select Xcode Version
+        run: sudo xcode-select -s /Applications/Xcode_15.4.app/Contents/Developer
+
+      - name: Show Xcode Version
+        run: xcodebuild -version
+
+      - name: Build for iOS Simulator (Arm64/x86_64)
+        run: |
+          xcodebuild clean build \
+            -project Iyokan.xcodeproj \
+            -scheme Iyokan \
+            -destination "generic/platform=iOS Simulator" \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Archive Unsigned IPA
+        run: |
+          xcodebuild archive \
+            -project Iyokan.xcodeproj \
+            -scheme Iyokan \
+            -destination "generic/platform=iOS" \
+            -archivePath build/Iyokan.xcarchive \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+          
+          mkdir -p build/Payload
+          cp -r build/Iyokan.xcarchive/Products/Applications/Iyokan.app build/Payload/
+          cd build && zip -r Iyokan-unsigned.ipa Payload
+
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Iyokan-iOS-App
+          path: build/Iyokan-unsigned.ipa
