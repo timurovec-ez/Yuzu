@@ -1,4 +1,4 @@
-name: Build Iyokan iOS
+name: Build Yuzu iOS
 
 on:
   push:
@@ -25,8 +25,8 @@ jobs:
       - name: Build for iOS Simulator (Arm64/x86_64)
         run: |
           xcodebuild clean build \
-            -project Iyokan.xcodeproj \
-            -scheme Iyokan \
+            -project Yuzu.xcodeproj \
+            -scheme Yuzu \
             -destination "generic/platform=iOS Simulator" \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
@@ -35,20 +35,20 @@ jobs:
       - name: Archive Unsigned IPA
         run: |
           xcodebuild archive \
-            -project Iyokan.xcodeproj \
-            -scheme Iyokan \
+            -project Yuzu.xcodeproj \
+            -scheme Yuzu \
             -destination "generic/platform=iOS" \
-            -archivePath build/Iyokan.xcarchive \
+            -archivePath build/Yuzu.xcarchive \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO
           
           mkdir -p build/Payload
-          cp -r build/Iyokan.xcarchive/Products/Applications/Iyokan.app build/Payload/
-          cd build && zip -r Iyokan-unsigned.ipa Payload
+          cp -r build/Yuzu.xcarchive/Products/Applications/Yuzu.app build/Payload/
+          cd build && zip -r Yuzu-unsigned.ipa Payload
 
       - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: Iyokan-iOS-App
-          path: build/Iyokan-unsigned.ipa
+          name: Yuzu-iOS-App
+          path: build/Yuzu-unsigned.ipa

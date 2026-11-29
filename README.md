@@ -1,8 +1,8 @@
-# 🍊 Iyokan (伊予柑)
+# 🍋 Yuzu (柚子)
 
 > **Modern, rule-based proxy & tunnel client for iOS**, designed in harmony with the **Mikan** / **Kabosu** ecosystem while respecting independent branding and licensing guidelines.
 
-![iOS 16+](https://img.shields.io/badge/iOS-16.0%2B-orange?style=flat-square&logo=apple)
+![iOS 16+](https://img.shields.io/badge/iOS-16.0%2B-yellow?style=flat-square&logo=apple)
 ![Swift 5.9](https://img.shields.io/badge/Swift-5.9-F05138?style=flat-square&logo=swift)
 ![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-blue?style=flat-square)
 ![NetworkExtension](https://img.shields.io/badge/Core-NEPacketTunnel-purple?style=flat-square)
@@ -10,14 +10,15 @@
 
 ---
 
-## 🍊 Why "Iyokan"?
+## 🍋 Why "Yuzu" (柚子)?
 
-In the Japanese citrus tradition:
+In East Asian culture, **Yuzu (柚子)** is the iconic aromatic wild citrus — tangy, sharp, and revitalizing.
 * **Mikan** (蜜柑) — Android rule tunnel client;
 * **Kabosu** (カボス) — Desktop proxy client;
-* **Citrus** — Core routing engine.
+* **Citrus** — Core routing engine;
+* **Yuzu** (柚子) — Native, fluid rule-based tunnel client for **iOS**.
 
-**Iyokan** (伊予柑) is one of Japan's most famous and juicy citrus fruits. The name naturally reflects the **iOS / iPhone** ecosystem (**Iyo-**) and delivers a native, fluid experience with Material 3 Expressive aesthetics.
+It delivers a clean, tactile Material 3 Expressive UI with rich telemetry, smart routing rules, and instant profile management.
 
 ---
 
@@ -46,7 +47,7 @@ In the Japanese citrus tradition:
   * Multiple profiles manager with activate / delete / update actions.
 * **Native iOS System Integration:**
   * `NEPacketTunnelProvider` extension running in its own sandboxed process.
-  * App Groups (`group.org.iyokan.app`) shared configuration and IPC.
+  * App Groups (`group.org.yuzu.app`) shared configuration and IPC.
   * Clean, battery-friendly memory management.
 
 ---
@@ -55,14 +56,14 @@ In the Japanese citrus tradition:
 
 ```
 ┌────────────────────────────────────────────────────────┐
-│  Iyokan App (SwiftUI Target)                           │
+│  Yuzu App (SwiftUI Target)                             │
 │  - HomeView / NodesView / RulesView / ActivityView     │
 │  - SubscriptionsManager & MikanPanelParser             │
 │  - SpeedMonitor & LatencyTester                        │
 └──────────────────────────┬─────────────────────────────┘
-                           │ App Group (group.org.iyokan.app)
+                           │ App Group (group.org.yuzu.app)
 ┌──────────────────────────▼─────────────────────────────┐
-│  IyokanTunnel (NetworkExtension Target)                │
+│  YuzuTunnel (NetworkExtension Target)                  │
 │  - NEPacketTunnelProvider                              │
 │  - CitrusCoreWrapper (Citrus / Mihomo / Sing-box core) │
 │  - TUN IP Stack (198.18.0.1/16 Fake-IP & DNS Engine)   │
@@ -77,19 +78,19 @@ In the Japanese citrus tradition:
 
 1. Clone this repository:
    ```bash
-   git clone https://github.com/YOUR_USERNAME/Iyokan.git
-   cd Iyokan
+   git clone https://github.com/YOUR_USERNAME/Yuzu.git
+   cd Yuzu
    ```
-2. Open `Iyokan.xcodeproj` in Xcode 15+.
+2. Open `Yuzu.xcodeproj` in Xcode 15+.
 3. Select your development team under:
-   * **Target: Iyokan** -> `Signing & Capabilities`
-   * **Target: IyokanTunnel** -> `Signing & Capabilities`
-4. Set App Group to your own bundle identifier if required (e.g. `group.yourname.iyokan`).
+   * **Target: Yuzu** -> `Signing & Capabilities`
+   * **Target: YuzuTunnel** -> `Signing & Capabilities`
+4. Set App Group to your own bundle identifier if required (e.g. `group.yourname.yuzu`).
 5. Choose your connected iPhone or iOS Simulator and press **Cmd + R** (Run).
 
 ### Method 2: Sideloading (AltStore / TrollStore / SideStore / Sideloadly)
 
-1. Download the latest `Iyokan-unsigned.ipa` from the [GitHub Actions](#) artifacts or Releases.
+1. Download the latest `Yuzu-unsigned.ipa` from the [GitHub Actions](#) artifacts or Releases.
 2. Sign the `.ipa` using:
    * **TrollStore** (permanent, no revokes, supports all entitlements);
    * **AltStore / SideStore** (7-day free developer account);
@@ -105,6 +106,6 @@ This repository includes a preconfigured GitHub Actions workflow (`.github/workf
 
 ## 📜 Disclaimer & Licensing
 
-* **Iyokan** is an independent open-source project licensed under the [GNU General Public License v3.0](LICENSE).
+* **Yuzu** is an independent open-source project licensed under the [GNU General Public License v3.0](LICENSE).
 * This project is not officially affiliated with `getmikan` or the authors of Mikan.
 * In full compliance with community guidelines, this project uses its own original naming, assets, and implementation.
