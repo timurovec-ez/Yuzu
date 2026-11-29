@@ -28,12 +28,12 @@ public final class LiveActivityManager {
         )
         
         do {
-            let activity = try Activity.request(
-                attributes: attributes,
-                content: .init(state: initialState, staleDate: nil),
-                pushType: nil
-            )
-            self.currentActivity = activity
+            if #available(iOS 16.2, *) {
+                let content = ActivityContent(state: initialState, staleDate: nil)
+                self.currentActivity = try Activity.request(attributes: attributes, content: content, pushType: nil)
+            } else {
+                self.currentActivity = try Activity.request(attributes: attributes, contentState: initialState, pushType: nil)
+            }
         } catch {
             print("Failed to start Live Activity: \(error.localizedDescription)")
         }
@@ -60,7 +60,11 @@ public final class LiveActivityManager {
         )
         
         Task {
-            await activity.update(.init(state: updatedState, staleDate: nil))
+            if #available(iOS 16.2, *) {
+                await activity.update(ActivityContent(state: updatedState, staleDate: nil))
+            } else {
+                await activity.update(using: updatedState)
+            }
         }
     }
     
@@ -78,7 +82,11 @@ public final class LiveActivityManager {
         )
         
         Task {
-            await activity.end(.init(state: finalState, staleDate: nil), dismissalPolicy: .immediate)
+            if #available(iOS 16.2, *) {
+                await activity.end(ActivityContent(state: finalState, staleDate: nil), dismissalPolicy: .immediate)
+            } else {
+                await activity.end(using: finalState, dismissalPolicy: .immediate)
+            }
             self.currentActivity = nil
         }
     }
