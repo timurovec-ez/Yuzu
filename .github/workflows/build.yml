@@ -1,0 +1,41 @@
+name: Build Yuzu iOS
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build & Package IPA
+    runs-on: macos-14
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_15.4.app/Contents/Developer
+
+      - name: Archive Project
+        run: |
+          xcodebuild archive \
+            -project Yuzu.xcodeproj \
+            -scheme Yuzu \
+            -destination "generic/platform=iOS" \
+            -archivePath build/Yuzu.xcarchive \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Create IPA Package
+        run: |
+          mkdir -p build/Payload
+          cp -r build/Yuzu.xcarchive/Products/Applications/Yuzu.app build/Payload/
+          cd build && zip -r Yuzu-unsigned.ipa Payload
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Yuzu-IPA
+          path: build/Yuzu-unsigned.ipa
