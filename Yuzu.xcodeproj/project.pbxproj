@@ -45,6 +45,10 @@
 		A20000012CE0000100000001 /* PacketTunnelProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000012CE0000100000001 /* PacketTunnelProvider.swift */; };
 		A20000022CE0000100000001 /* CitrusCoreWrapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000022CE0000100000001 /* CitrusCoreWrapper.swift */; };
 		A30000012CE0000100000001 /* YuzuTunnel.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = C20000012CE0000100000001 /* YuzuTunnel.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A10000382CE0000100000001 /* ToggleTunnelIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000382CE0000100000001 /* ToggleTunnelIntent.swift */; };
+		A10000392CE0000100000001 /* YuzuShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000392CE0000100000001 /* YuzuShortcuts.swift */; };
+		A10000402CE0000100000001 /* LiveActivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000402CE0000100000001 /* LiveActivityManager.swift */; };
+		A10000412CE0000100000001 /* YuzuActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000412CE0000100000001 /* YuzuActivityAttributes.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -115,6 +119,10 @@
 		B20000022CE0000100000001 /* CitrusCoreWrapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CitrusCoreWrapper.swift; sourceTree = "<group>"; };
 		B20000032CE0000100000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B20000042CE0000100000001 /* YuzuTunnel.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = YuzuTunnel.entitlements; sourceTree = "<group>"; };
+		B10000382CE0000100000001 /* ToggleTunnelIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToggleTunnelIntent.swift; sourceTree = "<group>"; };
+		B10000392CE0000100000001 /* YuzuShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YuzuShortcuts.swift; sourceTree = "<group>"; };
+		B10000402CE0000100000001 /* LiveActivityManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityManager.swift; sourceTree = "<group>"; };
+		B10000412CE0000100000001 /* YuzuActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YuzuActivityAttributes.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -149,6 +157,7 @@
 			children = (
 				010000062CE0000100000001 /* App */,
 				010000072CE0000100000001 /* Core */,
+				010000112CE0000100000001 /* Intents */,
 				010000082CE0000100000001 /* Models */,
 				010000092CE0000100000001 /* Parsers */,
 				010000102CE0000100000001 /* UI */,
@@ -199,6 +208,7 @@
 				B10000142CE0000100000001 /* SpeedMonitor.swift */,
 				B10000152CE0000100000001 /* LatencyTester.swift */,
 				B10000162CE0000100000001 /* CitrusBridge.swift */,
+				B10000402CE0000100000001 /* LiveActivityManager.swift */,
 			);
 			path = Core;
 			sourceTree = "<group>";
@@ -212,6 +222,7 @@
 				B10000082CE0000100000001 /* RoutingRule.swift */,
 				B10000092CE0000100000001 /* ConnectionLog.swift */,
 				B10000102CE0000100000001 /* TunnelConfig.swift */,
+				B10000412CE0000100000001 /* YuzuActivityAttributes.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -246,6 +257,15 @@
 				B10000342CE0000100000001 /* SettingsView.swift */,
 			);
 			path = UI;
+			sourceTree = "<group>";
+		};
+		010000112CE0000100000001 /* Intents */ = {
+			isa = PBXGroup;
+			children = (
+				B10000382CE0000100000001 /* ToggleTunnelIntent.swift */,
+				B10000392CE0000100000001 /* YuzuShortcuts.swift */,
+			);
+			path = Intents;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -304,7 +324,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 010000072CE0000100000001 /* Build configuration list for PBXProject "Yuzu" */;
+			buildConfigurationList = E00000012CE0000100000001 /* Build configuration list for PBXProject "Yuzu" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -373,6 +393,10 @@
 				A10000322CE0000100000001 /* ConnectionsView.swift in Sources */,
 				A10000332CE0000100000001 /* SubscriptionsView.swift in Sources */,
 				A10000342CE0000100000001 /* SettingsView.swift in Sources */,
+				A10000382CE0000100000001 /* ToggleTunnelIntent.swift in Sources */,
+				A10000392CE0000100000001 /* YuzuShortcuts.swift in Sources */,
+				A10000402CE0000100000001 /* LiveActivityManager.swift in Sources */,
+				A10000412CE0000100000001 /* YuzuActivityAttributes.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -532,7 +556,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		010000072CE0000100000001 /* Build configuration list for PBXProject "Yuzu" */ = {
+		E00000012CE0000100000001 /* Build configuration list for PBXProject "Yuzu" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				C00000012CE0000100000001 /* Debug */,
@@ -564,4 +588,5 @@
 	};
 	rootObject = 010000012CE0000100000001 /* Project object */;
 }
+
 
