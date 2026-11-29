@@ -78,6 +78,8 @@ public final class TunnelManager: ObservableObject {
             status = .connected
             SpeedMonitor.shared.startMonitoring()
             fetchPublicIP()
+            updateWidgetSharedState(connected: true)
+            LiveActivityManager.shared.startLiveActivity(node: activeNode, ipAddress: ipAddress)
         case .connecting:
             status = .connecting
         case .disconnecting:
@@ -88,9 +90,13 @@ public final class TunnelManager: ObservableObject {
             status = .disconnected
             SpeedMonitor.shared.stopMonitoring()
             ipAddress = "---"
+            updateWidgetSharedState(connected: false)
+            LiveActivityManager.shared.endLiveActivity()
         @unknown default:
             status = .disconnected
             SpeedMonitor.shared.stopMonitoring()
+            updateWidgetSharedState(connected: false)
+            LiveActivityManager.shared.endLiveActivity()
         }
     }
     
@@ -184,6 +190,16 @@ public final class TunnelManager: ObservableObject {
         if status.isConnected {
             Task {
                 // Hot reload mode
+            }
+        }
+    }
+    
+    private func updateWidgetSharedState(connected: Bool) {
+        if let sharedDefaults = UserDefaults(suiteName: YuzuConstants.appGroupId) {
+            sharedDefaults.set(connected, forKey: "yuzu_tunnel_is_connected")
+            if let node = activeNode {
+                sharedDefaults.set(node.name, forKey: "yuzu_active_node_name")
+                sharedDefaults.set(node.flagEmoji, forKey: "yuzu_active_node_flag")
             }
         }
     }

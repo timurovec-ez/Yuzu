@@ -48,6 +48,10 @@ It delivers a clean, tactile Material 3 Expressive UI with rich telemetry, smart
 * **Native iOS System Integration:**
   * `NEPacketTunnelProvider` extension running in its own sandboxed process.
   * App Groups (`group.org.yuzu.app`) shared configuration and IPC.
+  * **iPhone 15 Pro / 16 Action Button Support**: dedicated `ToggleTunnelIntent` allows instant connecting/disconnecting via the physical Action Button.
+  * **Dynamic Island & Live Activities**: real-time telemetry pill on the Dynamic Island with animated traffic metrics, live upload/download speed, connection duration, and instant one-tap stop button.
+  * **iOS 18 Control Center Widget**: custom toggle button in the Control Center drop-down for one-click proxy activation.
+  * **WidgetKit Support**: system small, medium, and lock screen circular/rectangular widgets for instant status & quota tracking.
   * Clean, battery-friendly memory management.
 
 ---

@@ -59,6 +59,15 @@ public final class SpeedMonitor: ObservableObject {
                 self.downloadSpeed = down
                 self.totalSessionUpload += up
                 self.totalSessionDownload += down
+                
+                // Update Dynamic Island Live Activity
+                LiveActivityManager.shared.updateLiveActivity(
+                    downloadSpeed: self.formattedDownloadSpeed,
+                    uploadSpeed: self.formattedUploadSpeed,
+                    duration: self.formattedDuration,
+                    ipAddress: TunnelManager.shared.ipAddress,
+                    node: TunnelManager.shared.activeNode
+                )
             }
         } catch {
             // Tunnel is idle or starting

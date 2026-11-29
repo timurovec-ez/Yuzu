@@ -32,5 +32,7 @@
     </array>
     <key>NSCameraUsageDescription</key>
     <string>Yuzu needs camera access to scan subscription QR codes.</string>
+    <key>NSSupportsLiveActivities</key>
+    <true/>
 </dict>
 </plist>
