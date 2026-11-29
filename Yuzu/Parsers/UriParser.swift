@@ -58,7 +58,8 @@ public final class UriParser {
     }
     
     private static func parseTrojan(url: URL, fallbackName: String) -> ProxyNode? {
-        guard let host = url.host, let port = url.port ?? 443 else { return nil }
+        guard let host = url.host else { return nil }
+        let port = url.port ?? 443
         return ProxyNode(
             name: fallbackName.isEmpty ? "Trojan-\(host):\(port)" : fallbackName,
             type: .trojan,
@@ -119,7 +120,8 @@ public final class UriParser {
     }
     
     private static func parseHysteria2(url: URL, fallbackName: String) -> ProxyNode? {
-        guard let host = url.host, let port = url.port ?? 443 else { return nil }
+        guard let host = url.host else { return nil }
+        let port = url.port ?? 443
         return ProxyNode(
             name: fallbackName.isEmpty ? "Hy2-\(host):\(port)" : fallbackName,
             type: .hysteria2,

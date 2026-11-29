@@ -79,7 +79,9 @@ public final class TunnelManager: ObservableObject {
             SpeedMonitor.shared.startMonitoring()
             fetchPublicIP()
             updateWidgetSharedState(connected: true)
-            LiveActivityManager.shared.startLiveActivity(node: activeNode, ipAddress: ipAddress)
+            if #available(iOS 16.1, *) {
+                LiveActivityManager.shared.startLiveActivity(node: activeNode, ipAddress: ipAddress)
+            }
         case .connecting:
             status = .connecting
         case .disconnecting:
@@ -91,12 +93,16 @@ public final class TunnelManager: ObservableObject {
             SpeedMonitor.shared.stopMonitoring()
             ipAddress = "---"
             updateWidgetSharedState(connected: false)
-            LiveActivityManager.shared.endLiveActivity()
+            if #available(iOS 16.1, *) {
+                LiveActivityManager.shared.endLiveActivity()
+            }
         @unknown default:
             status = .disconnected
             SpeedMonitor.shared.stopMonitoring()
             updateWidgetSharedState(connected: false)
-            LiveActivityManager.shared.endLiveActivity()
+            if #available(iOS 16.1, *) {
+                LiveActivityManager.shared.endLiveActivity()
+            }
         }
     }
     

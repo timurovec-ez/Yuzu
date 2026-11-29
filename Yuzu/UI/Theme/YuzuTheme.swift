@@ -7,6 +7,7 @@ public struct YuzuTheme {
     public static let citrusLime = Color(red: 0.52, green: 0.82, blue: 0.22) // #85D138
     public static let successGreen = Color(red: 0.16, green: 0.76, blue: 0.51) // #29C282
     public static let warningAmber = Color(red: 0.98, green: 0.60, blue: 0.10)
+    public static let warningYellow = Color(red: 0.98, green: 0.75, blue: 0.18)
     public static let dangerRed = Color(red: 0.94, green: 0.27, blue: 0.27)
     
     // Backgrounds & Surfaces (Material 3 Dark / Expressive)

@@ -1,6 +1,7 @@
 import ActivityKit
 import Foundation
 
+@available(iOS 16.1, *)
 public struct YuzuActivityAttributes: ActivityAttributes {
     public struct ContentState: Codable, Hashable {
         public var isConnected: Bool

@@ -2,6 +2,7 @@ import Foundation
 import ActivityKit
 import Combine
 
+@available(iOS 16.1, *)
 public final class LiveActivityManager {
     public static let shared = LiveActivityManager()
     

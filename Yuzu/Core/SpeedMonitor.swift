@@ -61,13 +61,15 @@ public final class SpeedMonitor: ObservableObject {
                 self.totalSessionDownload += down
                 
                 // Update Dynamic Island Live Activity
-                LiveActivityManager.shared.updateLiveActivity(
-                    downloadSpeed: self.formattedDownloadSpeed,
-                    uploadSpeed: self.formattedUploadSpeed,
-                    duration: self.formattedDuration,
-                    ipAddress: TunnelManager.shared.ipAddress,
-                    node: TunnelManager.shared.activeNode
-                )
+                if #available(iOS 16.1, *) {
+                    LiveActivityManager.shared.updateLiveActivity(
+                        downloadSpeed: self.formattedDownloadSpeed,
+                        uploadSpeed: self.formattedUploadSpeed,
+                        duration: self.formattedDuration,
+                        ipAddress: TunnelManager.shared.ipAddress,
+                        node: TunnelManager.shared.activeNode
+                    )
+                }
             }
         } catch {
             // Tunnel is idle or starting
