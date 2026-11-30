@@ -92,7 +92,7 @@ public struct NodeCard: View {
                 
                 // Mikan Latency Capsule (latency_capsule & latency_pill)
                 Button(action: {
-                    UIImpactFeedbackGenerator(style: .selection).impactOccurred()
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
                     onTestLatency()
                 }) {
                     HStack(spacing: 5) {
