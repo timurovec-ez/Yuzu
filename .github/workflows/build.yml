@@ -5,10 +5,13 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     name: Build & Package IPA
-    runs-on: macos-13
+    runs-on: macos-15
 
     steps:
       - name: Checkout Code
@@ -39,3 +42,23 @@ jobs:
         with:
           name: Yuzu-IPA
           path: build/Yuzu-unsigned.ipa
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/heads/main')
+        with:
+          tag_name: v1.0.1
+          name: Yuzu iOS v1.0.1 (Citrus Mikan-Compatible)
+          draft: false
+          prerelease: false
+          body: |
+            ## Yuzu iOS (柚子) v1.0.1
+            
+            - Complete Russian localization (Полная русская локализация)
+            - MikanApp UI layout & Expressive Material 3 design
+            - Mikan-compliant HWID device headers (x-hwid, x-device-os, x-ver-os, x-device-model, x-app-version, &hwid=)
+            - Action Button & Russian App Shortcuts (iOS 17+)
+            - Unsigned IPA for AltStore / Sideloadly / TrollStore / LiveContainer
+          files: build/Yuzu-unsigned.ipa
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
