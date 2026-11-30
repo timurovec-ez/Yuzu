@@ -86,7 +86,95 @@ public struct SettingsView: View {
                     }
                 }
                 
-                // 2. Маршрутизация и туннель
+                // 2. Кнопка действия (Action Button) и Быстрые команды
+                Section(header: Text("Кнопка действия (Action Button)")) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack(spacing: 10) {
+                            ZStack {
+                                RoundedRectangle(cornerRadius: 8)
+                                    .fill(YuzuTheme.primaryYuzu.opacity(0.15))
+                                    .frame(width: 36, height: 36)
+                                Image(systemName: "button.programmable")
+                                    .font(.system(size: 18, weight: .bold))
+                                    .foregroundColor(YuzuTheme.primaryYuzu)
+                            }
+                            
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Action Button (iPhone 15 Pro / 16)")
+                                    .font(.system(size: 14, weight: .bold))
+                                Text("Мгновенное переключение туннеля физической кнопкой")
+                                    .font(.system(size: 11))
+                                    .foregroundColor(.secondary)
+                            }
+                        }
+                        
+                        Divider().padding(.vertical, 2)
+                        
+                        Text("Как настроить:")
+                            .font(.system(size: 12, weight: .bold))
+                        
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(alignment: .top, spacing: 6) {
+                                Text("1.")
+                                    .font(.system(size: 11, weight: .bold))
+                                Text("Откройте «Настройки iOS» → «Кнопка действия».")
+                                    .font(.system(size: 11))
+                            }
+                            HStack(alignment: .top, spacing: 6) {
+                                Text("2.")
+                                    .font(.system(size: 11, weight: .bold))
+                                Text("Пролистайте до карточки «Быстрая команда».")
+                                    .font(.system(size: 11))
+                            }
+                            HStack(alignment: .top, spacing: 6) {
+                                Text("3.")
+                                    .font(.system(size: 11, weight: .bold))
+                                Text("Нажмите выбор команды → найдите «Yuzu» → выберите «Переключить туннель Yuzu».")
+                                    .font(.system(size: 11))
+                            }
+                        }
+                        .foregroundColor(.secondary)
+                        
+                        HStack(spacing: 10) {
+                            Button(action: {
+                                if let url = URL(string: UIApplication.openSettingsURLString) {
+                                    UIApplication.shared.open(url)
+                                }
+                            }) {
+                                HStack {
+                                    Image(systemName: "gearshape.fill")
+                                    Text("Настройки iOS")
+                                }
+                                .font(.system(size: 12, weight: .bold))
+                                .foregroundColor(.primary)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 8)
+                                .background(Color.gray.opacity(0.12))
+                                .cornerRadius(10)
+                            }
+                            
+                            Button(action: {
+                                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                                appState.tunnel.toggleTunnel(with: appState.selectedNode, subscription: appState.activeSubscription)
+                            }) {
+                                HStack {
+                                    Image(systemName: "bolt.fill")
+                                    Text("Тест кнопки")
+                                }
+                                .font(.system(size: 12, weight: .bold))
+                                .foregroundColor(.white)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 8)
+                                .background(YuzuTheme.primaryYuzu)
+                                .cornerRadius(10)
+                            }
+                        }
+                        .padding(.top, 4)
+                    }
+                    .padding(.vertical, 4)
+                }
+                
+                // 3. Маршрутизация и сеть
                 Section(header: Text("Маршрутизация и сеть")) {
                     Toggle("Обход локальной сети (LAN)", isOn: $bypassLAN)
                     Toggle("Блокировка IPv6 (Защита от утечек)", isOn: $blockIPv6)
@@ -100,7 +188,7 @@ public struct SettingsView: View {
                     }
                 }
                 
-                // 3. Ядро Citrus Proxy
+                // 4. Ядро Citrus Proxy
                 Section(header: Text("Ядро Citrus Proxy")) {
                     HStack {
                         Text("Версия ядра")
@@ -127,7 +215,7 @@ public struct SettingsView: View {
                     }
                 }
                 
-                // 4. О клиенте
+                // 5. О клиенте
                 Section(header: Text("О приложении")) {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(spacing: 8) {
