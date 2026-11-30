@@ -10,8 +10,12 @@ permissions:
 
 jobs:
   build:
-    name: Build & Package IPA
-    runs-on: macos-15
+    name: Build & Package IPA (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-14, macos-latest]
 
     steps:
       - name: Checkout Code
@@ -40,7 +44,7 @@ jobs:
       - name: Upload IPA Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Yuzu-IPA
+          name: Yuzu-IPA-${{ matrix.os }}
           path: build/Yuzu-unsigned.ipa
 
       - name: Publish GitHub Release
