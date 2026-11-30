@@ -84,6 +84,14 @@ public final class SpeedMonitor: ObservableObject {
         Self.formatSpeed(bytesPerSec: uploadSpeed)
     }
     
+    public var formattedDown: String {
+        formattedDownloadSpeed
+    }
+    
+    public var formattedUp: String {
+        formattedUploadSpeed
+    }
+    
     public var formattedDuration: String {
         let sec = Int(connectionDurationSeconds)
         let hours = sec / 3600

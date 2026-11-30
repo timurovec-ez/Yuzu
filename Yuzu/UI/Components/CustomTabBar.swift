@@ -9,9 +9,9 @@ public enum MainTab: Int, CaseIterable {
     
     public var title: String {
         switch self {
-        case .home: return "Dashboard"
-        case .nodes: return "Nodes"
-        case .rules: return "Rules"
+        case .home: return "Home"
+        case .nodes: return "Proxies"
+        case .rules: return "Routing"
         case .logs: return "Activity"
         case .settings: return "Settings"
         }
@@ -19,7 +19,7 @@ public enum MainTab: Int, CaseIterable {
     
     public var icon: String {
         switch self {
-        case .home: return "shield.lefthalf.filled"
+        case .home: return "house.fill"
         case .nodes: return "server.rack"
         case .rules: return "arrow.triangle.branch"
         case .logs: return "waveform.path.ecg"
@@ -40,29 +40,44 @@ public struct CustomTabBar: View {
         HStack {
             ForEach(MainTab.allCases, id: \.self) { tab in
                 Button(action: {
-                    withAnimation(.spring(response: 0.25, dampingFraction: 0.7)) {
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    withAnimation(.spring(response: 0.28, dampingFraction: 0.72)) {
                         selectedTab = tab
                     }
                 }) {
                     VStack(spacing: 4) {
-                        Image(systemName: tab.icon)
-                            .font(.system(size: selectedTab == tab ? 20 : 18, weight: selectedTab == tab ? .bold : .medium))
-                            .foregroundColor(selectedTab == tab ? YuzuTheme.primaryYuzu : .secondary)
+                        ZStack {
+                            if selectedTab == tab {
+                                Capsule()
+                                    .fill(YuzuTheme.primaryYuzu.opacity(0.16))
+                                    .frame(width: 48, height: 28)
+                            }
+                            
+                            Image(systemName: tab.icon)
+                                .font(.system(size: 18, weight: selectedTab == tab ? .bold : .medium))
+                                .foregroundColor(selectedTab == tab ? YuzuTheme.primaryYuzu : .secondary)
+                        }
                         
                         Text(tab.title)
-                            .font(.system(size: 10, weight: selectedTab == tab ? .bold : .medium))
+                            .font(.system(size: 11, weight: selectedTab == tab ? .bold : .medium))
                             .foregroundColor(selectedTab == tab ? YuzuTheme.primaryYuzu : .secondary)
                     }
                     .frame(maxWidth: .infinity)
                 }
+                .buttonStyle(PlainButtonStyle())
             }
         }
-        .padding(.top, 10)
-        .padding(.bottom, 24)
+        .padding(.top, 8)
+        .padding(.bottom, 28)
         .background(
             (colorScheme == .dark ? YuzuTheme.cardSurfaceDark : Color.white)
-                .shadow(color: Color.black.opacity(0.12), radius: 10, x: 0, y: -4)
+                .overlay(
+                    Rectangle()
+                        .frame(height: 1)
+                        .foregroundColor(colorScheme == .dark ? YuzuTheme.borderSubtleDark : YuzuTheme.borderSubtleLight),
+                    alignment: .top
+                )
+                .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.35 : 0.06), radius: 12, x: 0, y: -4)
         )
     }
 }
-
