@@ -10,6 +10,16 @@ public enum TunnelConnectionStatus: String {
     case reasserting = "Reasserting..."
     
     public var isConnected: Bool { self == .connected }
+    
+    public var titleRu: String {
+        switch self {
+        case .connected: return "Подключено"
+        case .connecting: return "Подключаем…"
+        case .disconnected: return "Отключено"
+        case .disconnecting: return "Отключение…"
+        case .reasserting: return "Переподключение…"
+        }
+    }
 }
 
 public final class TunnelManager: ObservableObject {

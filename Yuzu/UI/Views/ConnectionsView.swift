@@ -18,10 +18,10 @@ public struct ConnectionsView: View {
                     // Summary Telemetry Bar
                     HStack {
                         VStack(alignment: .leading, spacing: 3) {
-                            Text("\(appState.activeConnections.count) Active Sockets")
+                            Text("\(appState.activeConnections.count) активных сокетов")
                                 .font(.system(size: 15, weight: .bold))
                                 .foregroundColor(.primary)
-                            Text("Citrus core live socket connections")
+                            Text("Реальная телеметрия ядра Citrus")
                                 .font(.system(size: 12))
                                 .foregroundColor(.secondary)
                         }
@@ -36,7 +36,7 @@ public struct ConnectionsView: View {
                                 }
                             }
                         }) {
-                            Text("Close All")
+                            Text("Закрыть все")
                                 .font(.system(size: 12, weight: .bold))
                                 .foregroundColor(YuzuTheme.dangerRed)
                                 .padding(.horizontal, 12)
@@ -54,10 +54,10 @@ public struct ConnectionsView: View {
                             Image(systemName: "waveform.path.ecg")
                                 .font(.system(size: 40))
                                 .foregroundColor(.secondary.opacity(0.6))
-                            Text("No Active Sockets")
+                            Text("Нет активных сокетов")
                                 .font(.system(size: 16, weight: .bold))
                                 .foregroundColor(.secondary)
-                            Text("When traffic flows through the tunnel, real-time routing destinations appear here.")
+                            Text("Когда трафик проходит через туннель, в этом списке в реальном времени отображаются целевые адреса и правила маршрутизации.")
                                 .font(.system(size: 13))
                                 .foregroundColor(.secondary)
                                 .multilineTextAlignment(.center)
@@ -116,7 +116,7 @@ public struct ConnectionsView: View {
                     }
                 }
             }
-            .navigationTitle("Activity & Sockets")
+            .navigationTitle("Активность соединений")
             .navigationBarTitleDisplayMode(.inline)
         }
     }

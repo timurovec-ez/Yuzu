@@ -7,17 +7,27 @@ public enum TunnelRoutingMode: String, Codable, CaseIterable {
     
     public var title: String {
         switch self {
+        case .rule: return "Правила"
+        case .global: return "Глобальный"
+        case .direct: return "Прямой"
+        }
+    }
+    
+    public var titleEn: String {
+        switch self {
         case .rule: return "Rule"
         case .global: return "Global"
         case .direct: return "Direct"
         }
     }
     
+    public var displayName: String { title }
+    
     public var subtitle: String {
         switch self {
-        case .rule: return "Smart routing by domain & GeoIP"
-        case .global: return "Route all traffic through active node"
-        case .direct: return "Bypass proxy for all traffic"
+        case .rule: return "Умная маршрутизация по правилам и GeoIP"
+        case .global: return "Весь трафик через выбранный узел"
+        case .direct: return "Прямое подключение без прокси"
         }
     }
     
@@ -29,6 +39,8 @@ public enum TunnelRoutingMode: String, Codable, CaseIterable {
         }
     }
 }
+
+public typealias TunnelMode = TunnelRoutingMode
 
 public struct TunnelConfig: Codable {
     public var mode: TunnelRoutingMode

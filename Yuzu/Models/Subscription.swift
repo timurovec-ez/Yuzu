@@ -55,24 +55,25 @@ public struct Subscription: Identifiable, Codable, Hashable {
     
     public var formattedTotal: String {
         if totalBytes <= 0 {
-            return "Unlimited"
+            return "Безлимит"
         }
         return ByteCountFormatter.string(fromByteCount: totalBytes, countStyle: .file)
     }
     
     public var formattedRemaining: String {
         if totalBytes <= 0 {
-            return "Unlimited"
+            return "Безлимит"
         }
         let rem = max(0, totalBytes - usedBytes)
         return ByteCountFormatter.string(fromByteCount: rem, countStyle: .file)
     }
     
     public var formattedExpire: String {
-        guard let exp = expireDate else { return "Never expires" }
+        guard let exp = expireDate else { return "Без ограничений" }
         let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "ru_RU")
         formatter.dateStyle = .medium
-        return formatter.string(from: exp)
+        return "Истекает: " + formatter.string(from: exp)
     }
 }
 

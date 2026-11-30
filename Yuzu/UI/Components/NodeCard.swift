@@ -121,9 +121,9 @@ public struct NodeCard: View {
     }
     
     private var latencyString: String {
-        guard let delay = node.latency else { return "-- ms" }
-        if delay < 0 { return "timeout" }
-        return "\(delay) ms"
+        guard let delay = node.latency else { return "-- мс" }
+        if delay < 0 { return "таймаут" }
+        return "\(delay) мс"
     }
     
     private var latencyColor: Color {

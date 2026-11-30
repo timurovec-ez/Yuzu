@@ -3,10 +3,10 @@
 public struct RoutingRulesView: View {
     @ObservedObject var appState: AppState
     @State private var searchText = ""
-    @State private var selectedFilter = 0 // 0: All, 1: Proxy, 2: Direct, 3: Reject
+    @State private var selectedFilter = 0 // 0: Все, 1: Прокси, 2: Прямой, 3: Сброс
     @Environment(\.colorScheme) var colorScheme
     
-    private let filters = ["All", "Proxy", "Direct", "Reject"]
+    private let filters = ["Все", "Прокси", "Прямой", "Сброс"]
     
     public init(appState: AppState) {
         self.appState = appState
@@ -42,19 +42,19 @@ public struct RoutingRulesView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
                             VStack(alignment: .leading, spacing: 3) {
-                                Text("EFFECTIVE ROUTING HUB")
+                                Text("ЭФФЕКТИВНЫЕ ПРАВИЛА")
                                     .font(.system(size: 11, weight: .bold))
                                     .foregroundColor(.secondary)
                                     .tracking(0.5)
                                 
-                                Text("\(appState.routingRules.count) Active Rules")
+                                Text("\(appState.routingRules.count) активных правил")
                                     .font(.system(size: 18, weight: .bold))
                                     .foregroundColor(.primary)
                             }
                             
                             Spacer()
                             
-                            Text(appState.tunnel.currentMode.displayName)
+                            Text(appState.tunnel.currentMode.title)
                                 .font(.system(size: 12, weight: .bold))
                                 .foregroundColor(YuzuTheme.primaryYuzu)
                                 .padding(.horizontal, 10)
@@ -102,7 +102,7 @@ public struct RoutingRulesView: View {
                     HStack {
                         Image(systemName: "magnifyingglass")
                             .foregroundColor(.secondary)
-                        TextField("Search rule domains or IPs...", text: $searchText)
+                        TextField("Поиск доменов или IP-адресов...", text: $searchText)
                             .font(.system(size: 14))
                     }
                     .padding(10)
@@ -140,7 +140,7 @@ public struct RoutingRulesView: View {
                                     
                                     Spacer()
                                     
-                                    Text(rule.action.rawValue)
+                                    Text(actionTitleRu(rule.action))
                                         .font(.system(size: 11, weight: .bold))
                                         .foregroundColor(colorForAction(rule.action))
                                         .padding(.horizontal, 9)
@@ -162,8 +162,16 @@ public struct RoutingRulesView: View {
                     }
                 }
             }
-            .navigationTitle("Routing Hub")
+            .navigationTitle("Маршрутизация")
             .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+    
+    private func actionTitleRu(_ action: RoutingAction) -> String {
+        switch action {
+        case .proxy: return "ПРОКСИ"
+        case .direct: return "ПРЯМОЙ"
+        case .reject: return "СБРОС"
         }
     }
     

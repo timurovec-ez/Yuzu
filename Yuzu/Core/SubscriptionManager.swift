@@ -26,7 +26,7 @@ public final class SubscriptionManager: ObservableObject {
         defer { Task { @MainActor in isUpdating = false } }
         
         var request = URLRequest(url: url)
-        request.setValue("ClashMeta/1.18.0 Yuzu/1.0.0", forHTTPHeaderField: "User-Agent")
+        DeviceIdentity.shared.applyHeaders(to: &request)
         
         let (data, response) = try await URLSession.shared.data(for: request)
         let content = String(data: data, encoding: .utf8) ?? ""

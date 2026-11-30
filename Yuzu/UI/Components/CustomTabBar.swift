@@ -9,11 +9,11 @@ public enum MainTab: Int, CaseIterable {
     
     public var title: String {
         switch self {
-        case .home: return "Home"
-        case .nodes: return "Proxies"
-        case .rules: return "Routing"
-        case .logs: return "Activity"
-        case .settings: return "Settings"
+        case .home: return "Главная"
+        case .nodes: return "Серверы"
+        case .rules: return "Маршруты"
+        case .logs: return "Журнал"
+        case .settings: return "Настройки"
         }
     }
     

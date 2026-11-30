@@ -6,7 +6,6 @@ public struct SubscriptionsView: View {
     
     @State private var inputUrl: String = ""
     @State private var customName: String = ""
-    @State private var showingAddAlert = false
     @State private var errorMessage: String?
     
     public init(appState: AppState) {
@@ -16,19 +15,19 @@ public struct SubscriptionsView: View {
     public var body: some View {
         NavigationView {
             List {
-                Section(header: Text("Add Subscription")) {
+                Section(header: Text("Добавить подписку")) {
                     VStack(alignment: .leading, spacing: 10) {
-                        TextField("https://mikan... or clash/sing-box URL", text: $inputUrl)
+                        TextField("Ссылка на подписку Mikan, Clash или Sing-box...", text: $inputUrl)
                             .font(.system(size: 14))
                             .autocapitalization(.none)
                             .disableAutocorrection(true)
                         
-                        TextField("Custom Name (optional)", text: $customName)
+                        TextField("Пользовательское название (необязательно)", text: $customName)
                             .font(.system(size: 14))
                         
                         HStack(spacing: 12) {
                             Button(action: importFromClipboard) {
-                                Label("Paste Clipboard", systemImage: "doc.on.clipboard")
+                                Label("Вставить из буфера", systemImage: "doc.on.clipboard")
                                     .font(.system(size: 13, weight: .semibold))
                             }
                             
@@ -40,7 +39,7 @@ public struct SubscriptionsView: View {
                                         ProgressView()
                                             .progressViewStyle(CircularProgressViewStyle(tint: .white))
                                     } else {
-                                        Text("Import")
+                                        Text("Импорт")
                                             .font(.system(size: 13, weight: .bold))
                                     }
                                 }
@@ -56,65 +55,72 @@ public struct SubscriptionsView: View {
                     .padding(.vertical, 4)
                 }
                 
-                Section(header: Text("Your Profiles")) {
-                    ForEach(appState.subManager.subscriptions) { sub in
-                        VStack(alignment: .leading, spacing: 8) {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(sub.name)
-                                        .font(.system(size: 15, weight: .bold))
-                                    Text("\(sub.nodes.count) nodes available")
-                                        .font(.system(size: 12))
-                                        .foregroundColor(.secondary)
-                                }
-                                
-                                Spacer()
-                                
-                                if appState.activeSubscription?.id == sub.id {
-                                    Text("Active")
-                                        .font(.system(size: 11, weight: .bold))
-                                        .foregroundColor(YuzuTheme.successGreen)
-                                        .padding(.horizontal, 8)
-                                        .padding(.vertical, 4)
-                                        .background(YuzuTheme.successGreen.opacity(0.12))
-                                        .cornerRadius(6)
-                                } else {
-                                    Button("Activate") {
-                                        appState.selectSubscription(sub)
-                                    }
-                                    .font(.system(size: 12, weight: .semibold))
-                                    .foregroundColor(YuzuTheme.primaryYuzu)
-                                }
-                            }
-                            
-                            if sub.totalBytes > 0 {
-                                ProgressView(value: sub.usagePercentage)
-                                    .accentColor(YuzuTheme.primaryYuzu)
-                                
+                Section(header: Text("Ваши подписки")) {
+                    if appState.subManager.subscriptions.isEmpty {
+                        Text("Нет добавленных подписок")
+                            .font(.system(size: 14))
+                            .foregroundColor(.secondary)
+                            .padding(.vertical, 8)
+                    } else {
+                        ForEach(appState.subManager.subscriptions) { sub in
+                            VStack(alignment: .leading, spacing: 8) {
                                 HStack {
-                                    Text("\(sub.formattedUsed) / \(sub.formattedTotal)")
-                                        .font(.system(size: 11, design: .monospaced))
-                                        .foregroundColor(.secondary)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(sub.name)
+                                            .font(.system(size: 15, weight: .bold))
+                                        Text("Доступно узлов: \(sub.nodes.count)")
+                                            .font(.system(size: 12))
+                                            .foregroundColor(.secondary)
+                                    }
+                                    
                                     Spacer()
-                                    Text(sub.formattedExpire)
-                                        .font(.system(size: 11))
-                                        .foregroundColor(.secondary)
+                                    
+                                    if appState.activeSubscription?.id == sub.id {
+                                        Text("Активна")
+                                            .font(.system(size: 11, weight: .bold))
+                                            .foregroundColor(YuzuTheme.successGreen)
+                                            .padding(.horizontal, 8)
+                                            .padding(.vertical, 4)
+                                            .background(YuzuTheme.successGreen.opacity(0.12))
+                                            .cornerRadius(6)
+                                    } else {
+                                        Button("Активировать") {
+                                            appState.selectSubscription(sub)
+                                        }
+                                        .font(.system(size: 12, weight: .semibold))
+                                        .foregroundColor(YuzuTheme.primaryYuzu)
+                                    }
+                                }
+                                
+                                if sub.totalBytes > 0 {
+                                    ProgressView(value: sub.usagePercentage)
+                                        .accentColor(YuzuTheme.primaryYuzu)
+                                    
+                                    HStack {
+                                        Text("\(sub.formattedUsed) / \(sub.formattedTotal)")
+                                            .font(.system(size: 11, design: .monospaced))
+                                            .foregroundColor(.secondary)
+                                        Spacer()
+                                        Text(sub.formattedExpire)
+                                            .font(.system(size: 11))
+                                            .foregroundColor(.secondary)
+                                    }
                                 }
                             }
+                            .padding(.vertical, 4)
                         }
-                        .padding(.vertical, 4)
-                    }
-                    .onDelete { indexSet in
-                        for idx in indexSet {
-                            let sub = appState.subManager.subscriptions[idx]
-                            appState.subManager.deleteSubscription(id: sub.id)
+                        .onDelete { indexSet in
+                            for idx in indexSet {
+                                let sub = appState.subManager.subscriptions[idx]
+                                appState.subManager.deleteSubscription(id: sub.id)
+                            }
                         }
                     }
                 }
             }
             .listStyle(InsetGroupedListStyle())
-            .navigationTitle("Subscriptions")
-            .navigationBarItems(trailing: Button("Done") {
+            .navigationTitle("Подписки и профили")
+            .navigationBarItems(trailing: Button("Готово") {
                 presentationMode.wrappedValue.dismiss()
             })
         }
@@ -145,4 +151,3 @@ public struct SubscriptionsView: View {
         }
     }
 }
-

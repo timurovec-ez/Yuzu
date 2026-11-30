@@ -3,11 +3,11 @@
 public struct NodesView: View {
     @ObservedObject var appState: AppState
     @State private var searchText = ""
-    @State private var selectedGroup = 0 // 0: All, 1: Proxy, 2: Auto, 3: Fallback
+    @State private var selectedGroup = 0 // 0: Все, 1: Прокси, 2: Авто, 3: Запасные
     @State private var isTestingAll = false
     @Environment(\.colorScheme) var colorScheme
     
-    private let groupTabs = ["All", "Proxy", "Auto", "Fallback"]
+    private let groupTabs = ["Все", "Прокси", "Авто", "Запасные"]
     
     public init(appState: AppState) {
         self.appState = appState
@@ -80,7 +80,7 @@ public struct NodesView: View {
                         HStack {
                             Image(systemName: "magnifyingglass")
                                 .foregroundColor(.secondary)
-                            TextField("Search nodes or protocols...", text: $searchText)
+                            TextField("Поиск узлов или протоколов...", text: $searchText)
                                 .font(.system(size: 14))
                         }
                         .padding(10)
@@ -108,7 +108,7 @@ public struct NodesView: View {
                                     Image(systemName: "bolt.fill")
                                         .font(.system(size: 12))
                                 }
-                                Text("Ping")
+                                Text("Пинг")
                                     .font(.system(size: 13, weight: .bold))
                             }
                             .foregroundColor(.white)
@@ -128,7 +128,7 @@ public struct NodesView: View {
                             Image(systemName: "network.slash")
                                 .font(.system(size: 44))
                                 .foregroundColor(.secondary)
-                            Text("No nodes found")
+                            Text("Узлы не найдены")
                                 .font(.system(size: 16, weight: .bold))
                                 .foregroundColor(.secondary)
                             Spacer()
@@ -165,7 +165,7 @@ public struct NodesView: View {
                     }
                 }
             }
-            .navigationTitle("Proxies & Nodes")
+            .navigationTitle("Серверы и прокси")
             .navigationBarTitleDisplayMode(.inline)
         }
     }

@@ -74,11 +74,11 @@ public struct HomeView: View {
             ZStack {
                 Circle()
                     .fill(YuzuTheme.citrusGradient)
-                    .frame(width: 36, height: 36)
+                    .frame(width: 38, height: 38)
                     .shadow(color: YuzuTheme.primaryYuzu.opacity(0.3), radius: 6, x: 0, y: 3)
                 
                 Image(systemName: "leaf.circle.fill")
-                    .font(.system(size: 20))
+                    .font(.system(size: 22))
                     .foregroundColor(.white)
             }
             
@@ -97,7 +97,7 @@ public struct HomeView: View {
                         .cornerRadius(6)
                 }
                 
-                Text(YuzuConstants.appSubTitle)
+                Text(YuzuConstants.appSubTitleRu)
                     .font(.system(size: 11, weight: .medium))
                     .foregroundColor(.secondary)
             }
@@ -124,7 +124,7 @@ public struct HomeView: View {
     private var powerStatusGroup: some View {
         VStack(spacing: 14) {
             // Status Label (main_status_label)
-            Text(statusTitle)
+            Text(statusTitleRu)
                 .font(.system(size: 26, weight: .heavy, design: .rounded))
                 .foregroundColor(statusColor)
                 .animation(.easeInOut, value: isConnected)
@@ -175,10 +175,10 @@ public struct HomeView: View {
                                     .font(.system(size: 54, weight: .bold))
                                     .foregroundColor(.white)
                                 
-                                Text(isConnected ? "ACTIVE" : "START")
-                                    .font(.system(size: 12, weight: .heavy, design: .rounded))
+                                Text(isConnected ? "ВКЛЮЧЕНО" : "ВКЛЮЧИТЬ")
+                                    .font(.system(size: 13, weight: .heavy, design: .rounded))
                                     .tracking(2)
-                                    .foregroundColor(.white.opacity(0.9))
+                                    .foregroundColor(.white.opacity(0.95))
                             }
                         }
                     }
@@ -190,7 +190,7 @@ public struct HomeView: View {
             }
             
             // Power Hint (main_power_hint)
-            Text(isConnected ? "Tap to disconnect" : "Tap to connect tunnel")
+            Text(isConnected ? "Нажмите, чтобы отключить" : "Нажмите, чтобы включить")
                 .font(.system(size: 13, weight: .medium))
                 .foregroundColor(.secondary)
             
@@ -246,12 +246,12 @@ public struct HomeView: View {
                     }
                     
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("ACTIVE SUBSCRIPTION")
+                        Text("ПОДПИСКА")
                             .font(.system(size: 11, weight: .bold))
                             .foregroundColor(.secondary)
                             .tracking(0.5)
                         
-                        Text(appState.activeSubscription?.name ?? "No Profile Selected")
+                        Text(appState.activeSubscription?.name ?? "Подписка не выбрана")
                             .font(.system(size: 16, weight: .bold))
                             .foregroundColor(.primary)
                             .lineLimit(1)
@@ -279,7 +279,7 @@ public struct HomeView: View {
                     Button(action: {
                         Task {
                             if let sub = appState.activeSubscription {
-                                _ = await appState.subManager.updateSubscription(sub)
+                                _ = try? await appState.subManager.updateSubscription(sub)
                             }
                         }
                     }) {
@@ -292,7 +292,7 @@ public struct HomeView: View {
                                 Image(systemName: "arrow.clockwise")
                                     .font(.system(size: 12, weight: .semibold))
                             }
-                            Text("Update")
+                            Text("Обновить")
                                 .font(.system(size: 13, weight: .semibold))
                         }
                         .foregroundColor(.primary)
@@ -306,7 +306,7 @@ public struct HomeView: View {
                         HStack(spacing: 6) {
                             Image(systemName: "list.bullet")
                                 .font(.system(size: 12, weight: .semibold))
-                            Text("Profiles")
+                            Text("Профили")
                                 .font(.system(size: 13, weight: .semibold))
                         }
                         .foregroundColor(.primary)
@@ -324,19 +324,19 @@ public struct HomeView: View {
             
             // 2. Mode Selector Segment (main_mode_segment)
             VStack(alignment: .leading, spacing: 10) {
-                Text("ROUTING MODE")
+                Text("РЕЖИМ МАРШРУТИЗАЦИИ")
                     .font(.system(size: 11, weight: .bold))
                     .foregroundColor(.secondary)
                     .tracking(0.5)
                 
                 HStack(spacing: 6) {
-                    ForEach(TunnelMode.allCases, id: \.self) { mode in
+                    ForEach(TunnelRoutingMode.allCases, id: \.self) { mode in
                         Button(action: {
                             withAnimation(.spring(response: 0.25, dampingFraction: 0.7)) {
                                 appState.tunnel.setRoutingMode(mode)
                             }
                         }) {
-                            Text(mode.displayName)
+                            Text(mode.title)
                                 .font(.system(size: 13, weight: appState.tunnel.currentMode == mode ? .bold : .medium))
                                 .foregroundColor(appState.tunnel.currentMode == mode ? .white : .primary)
                                 .frame(maxWidth: .infinity)
@@ -378,19 +378,19 @@ public struct HomeView: View {
                     }
                     
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("OUTBOUND NODE")
+                        Text("ВЫХОДНОЙ УЗЕЛ")
                             .font(.system(size: 11, weight: .bold))
                             .foregroundColor(.secondary)
                             .tracking(0.5)
                         
-                        Text(appState.selectedNode?.name ?? "Select Proxy Node")
+                        Text(appState.selectedNode?.name ?? "Выберите прокси-сервер")
                             .font(.system(size: 15, weight: .bold))
                             .foregroundColor(.primary)
                             .lineLimit(1)
                         
                         HStack(spacing: 6) {
                             if let node = appState.selectedNode {
-                                Text(node.type.displayName)
+                                Text(node.type.displayName.uppercased())
                                     .font(.system(size: 10, weight: .bold))
                                     .foregroundColor(YuzuTheme.primaryYuzu)
                                     .padding(.horizontal, 6)
@@ -432,10 +432,10 @@ public struct HomeView: View {
                     }
                     
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Routing Hub")
+                        Text("Маршруты")
                             .font(.system(size: 14, weight: .bold))
                             .foregroundColor(.primary)
-                        Text("\(appState.routingRules.count) Active Rules")
+                        Text("\(appState.routingRules.count) активных")
                             .font(.system(size: 11))
                             .foregroundColor(.secondary)
                     }
@@ -460,10 +460,10 @@ public struct HomeView: View {
                     }
                     
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Activity")
+                        Text("Журнал")
                             .font(.system(size: 14, weight: .bold))
                             .foregroundColor(.primary)
-                        Text("\(appState.activeConnections.count) Sockets")
+                        Text("\(appState.activeConnections.count) сокетов")
                             .font(.system(size: 11))
                             .foregroundColor(.secondary)
                     }
@@ -491,11 +491,11 @@ public struct HomeView: View {
             }
             
             VStack(spacing: 8) {
-                Text("No Subscriptions Added")
+                Text("Пока нет подписок")
                     .font(.system(size: 20, weight: .bold, design: .rounded))
                     .foregroundColor(.primary)
                 
-                Text("Add your Mikan or Clash subscription to load outbound proxy nodes and start routing.")
+                Text("Добавьте подписку Mikan или Clash, чтобы настроить маршрутизацию и загрузить серверы.")
                     .font(.system(size: 14))
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
@@ -506,7 +506,7 @@ public struct HomeView: View {
                 HStack(spacing: 8) {
                     Image(systemName: "plus")
                         .font(.system(size: 14, weight: .bold))
-                    Text("Add Subscription")
+                    Text("Добавить подписку")
                         .font(.system(size: 15, weight: .bold))
                 }
                 .foregroundColor(.white)
@@ -522,13 +522,13 @@ public struct HomeView: View {
     }
     
     // MARK: - Helpers
-    private var statusTitle: String {
+    private var statusTitleRu: String {
         if isConnecting {
-            return "Connecting..."
+            return "Подключаем…"
         } else if isConnected {
-            return "Connected"
+            return "Подключено"
         } else {
-            return "Disconnected"
+            return "Отключено"
         }
     }
     

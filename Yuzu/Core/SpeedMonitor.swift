@@ -107,12 +107,12 @@ public final class SpeedMonitor: ObservableObject {
     public static func formatSpeed(bytesPerSec: Int64) -> String {
         if bytesPerSec >= 1024 * 1024 {
             let mb = Double(bytesPerSec) / 1024.0 / 1024.0
-            return String(format: "%.1f MB/s", mb)
+            return String(format: "%.1f МБ/с", mb)
         } else if bytesPerSec >= 1024 {
             let kb = Double(bytesPerSec) / 1024.0
-            return String(format: "%.0f KB/s", kb)
+            return String(format: "%.0f КБ/с", kb)
         } else {
-            return "\(bytesPerSec) B/s"
+            return "\(bytesPerSec) Б/с"
         }
     }
 }
