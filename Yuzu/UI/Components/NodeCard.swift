@@ -19,6 +19,22 @@ public struct NodeCard: View {
         self.onTestLatency = onTestLatency
     }
     
+    private var cardBackground: Color {
+        if colorScheme == .dark {
+            return isSelected ? YuzuTheme.primaryYuzu.opacity(0.12) : YuzuTheme.cardSurfaceDark
+        } else {
+            return isSelected ? YuzuTheme.primaryYuzu.opacity(0.08) : Color.white
+        }
+    }
+    
+    private var cardBorderColor: Color {
+        if isSelected {
+            return YuzuTheme.primaryYuzu
+        } else {
+            return colorScheme == .dark ? YuzuTheme.borderSubtleDark : YuzuTheme.borderSubtleLight
+        }
+    }
+    
     public var body: some View {
         Button(action: {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -102,18 +118,11 @@ public struct NodeCard: View {
                 .buttonStyle(BorderlessButtonStyle())
             }
             .padding(14)
-            .background(
-                colorScheme == .dark ?
-                (isSelected ? YuzuTheme.primaryYuzu.opacity(0.12) : YuzuTheme.cardSurfaceDark) :
-                (isSelected ? YuzuTheme.primaryYuzu.opacity(0.08) : Color.white)
-            )
+            .background(cardBackground)
             .cornerRadius(18)
             .overlay(
                 RoundedRectangle(cornerRadius: 18)
-                    .stroke(
-                        isSelected ? YuzuTheme.primaryYuzu : (colorScheme == .dark ? YuzuTheme.borderSubtleDark : YuzuTheme.borderSubtleLight),
-                        lineWidth: isSelected ? 1.5 : 1
-                    )
+                    .stroke(cardBorderColor, lineWidth: isSelected ? 1.5 : 1)
             )
             .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.25 : 0.03), radius: 6, x: 0, y: 2)
         }

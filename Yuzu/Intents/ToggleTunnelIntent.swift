@@ -68,7 +68,7 @@ public struct StopTunnelIntent: AppIntent {
         await MainActor.run {
             let tunnel = TunnelManager.shared
             if tunnel.status.isConnected {
-                tunnel.toggleTunnel()
+                tunnel.stopTunnel()
             }
         }
         

@@ -116,6 +116,10 @@ public final class TunnelManager: ObservableObject {
         }
     }
     
+    public func toggleTunnel() {
+        toggleTunnel(with: activeNode, subscription: nil)
+    }
+    
     public func toggleTunnel(with node: ProxyNode?, subscription: Subscription?) {
         if status.isConnected {
             stopTunnel()
