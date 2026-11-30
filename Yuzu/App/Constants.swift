@@ -61,6 +61,7 @@ public struct DeviceIdentity {
     public var headerMap: [String: String] {
         [
             Self.headerHwid: hwid,
+            "X-HWID": hwid,
             Self.headerDeviceOs: deviceOS,
             Self.headerVerOs: osVersion,
             Self.headerDeviceModel: deviceModel,

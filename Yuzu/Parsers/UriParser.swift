@@ -38,7 +38,8 @@ public final class UriParser {
     }
     
     private static func parseVless(url: URL, fallbackName: String) -> ProxyNode? {
-        guard let host = url.host, let port = url.port ?? (url.scheme == "https" ? 443 : nil) else { return nil }
+        guard let host = url.host else { return nil }
+        let port = url.port ?? 443
         var details: [String: String] = [:]
         
         if let query = url.query {

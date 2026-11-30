@@ -52,12 +52,14 @@ public final class AppState: ObservableObject {
         guard let nodes = activeSubscription?.nodes else { return }
         Task {
             await LatencyTester.shared.testNodes(nodes) { [weak self] nodeId, delay in
-                guard let self = self, var sub = self.activeSubscription else { return }
-                if let idx = sub.nodes.firstIndex(where: { $0.id == nodeId }) {
-                    sub.nodes[idx].latency = delay
-                    self.activeSubscription = sub
-                    if self.selectedNode?.id == nodeId {
-                        self.selectedNode?.latency = delay
+                DispatchQueue.main.async {
+                    guard let self = self, var sub = self.activeSubscription else { return }
+                    if let idx = sub.nodes.firstIndex(where: { $0.id == nodeId }) {
+                        sub.nodes[idx].latency = delay
+                        self.activeSubscription = sub
+                        if self.selectedNode?.id == nodeId {
+                            self.selectedNode?.latency = delay
+                        }
                     }
                 }
             }
