@@ -50,7 +50,17 @@ public final class TunnelManager: ObservableObject {
             .store(in: &cancellables)
     }
     
+    private var resolvedTunnelBundleId: String {
+        if let mainId = Bundle.main.bundleIdentifier, !mainId.isEmpty {
+            return "\(mainId).tunnel"
+        }
+        return YuzuConstants.tunnelBundleId
+    }
+    
     private func loadTunnelProviderManager() {
+        let appGroupAvailable = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: YuzuConstants.appGroupId) != nil
+        LogManager.shared.log("App bundleId=\(Bundle.main.bundleIdentifier ?? "nil"), extId=\(resolvedTunnelBundleId), appGroup=\(appGroupAvailable)")
+        
         NETunnelProviderManager.loadAllFromPreferences { [weak self] managers, error in
             guard let self = self else { return }
             DispatchQueue.main.async {
@@ -58,13 +68,19 @@ public final class TunnelManager: ObservableObject {
                     LogManager.shared.log("loadAllFromPreferences error: \(error.localizedDescription)", level: "ERROR")
                 }
                 if let existing = managers?.first {
+                    if let proto = existing.protocolConfiguration as? NETunnelProviderProtocol,
+                       proto.providerBundleIdentifier != self.resolvedTunnelBundleId {
+                        proto.providerBundleIdentifier = self.resolvedTunnelBundleId
+                        existing.protocolConfiguration = proto
+                        existing.saveToPreferences { _ in }
+                    }
                     self.providerManager = existing
                     self.updateStatusFromManager(existing)
                     LogManager.shared.log("Loaded existing VPN profile: \(existing.localizedDescription ?? "Yuzu"), status=\(existing.connection.status.rawValue)")
                 } else {
                     let newManager = NETunnelProviderManager()
                     let proto = NETunnelProviderProtocol()
-                    proto.providerBundleIdentifier = YuzuConstants.tunnelBundleId
+                    proto.providerBundleIdentifier = self.resolvedTunnelBundleId
                     proto.serverAddress = YuzuConstants.tunnelServerAddress
                     newManager.protocolConfiguration = proto
                     newManager.localizedDescription = YuzuConstants.appName
@@ -74,7 +90,7 @@ public final class TunnelManager: ObservableObject {
                             if let saveError = saveError {
                                 LogManager.shared.log("saveToPreferences (new) error: \(saveError.localizedDescription)", level: "ERROR")
                             } else {
-                                LogManager.shared.log("Created new VPN profile (\(YuzuConstants.tunnelBundleId))")
+                                LogManager.shared.log("Created new VPN profile (\(self.resolvedTunnelBundleId))")
                             }
                             self.providerManager = newManager
                         }
@@ -121,6 +137,13 @@ public final class TunnelManager: ObservableObject {
             updateWidgetSharedState(connected: false)
             if #available(iOS 16.1, *) {
                 LiveActivityManager.shared.endLiveActivity()
+            }
+            if #available(iOS 16.0, *), let conn = providerManager?.connection {
+                conn.fetchLastDisconnectError { err in
+                    if let err = err {
+                        LogManager.shared.log("Last disconnect error: \(err.localizedDescription) (code=\((err as NSError).code))", level: "ERROR")
+                    }
+                }
             }
         @unknown default:
             status = .disconnected
