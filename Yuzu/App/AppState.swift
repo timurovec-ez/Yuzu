@@ -40,6 +40,26 @@ public final class AppState: ObservableObject {
             .sink { [weak self] _ in self?.objectWillChange.send() }
             .store(in: &cancellables)
         
+        subManager.$subscriptions
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] subs in
+                guard let self = self else { return }
+                if let current = self.activeSubscription,
+                   let updated = subs.first(where: { $0.sourceUrl == current.sourceUrl || $0.id == current.id }) {
+                    self.activeSubscription = updated
+                    if let sel = self.selectedNode,
+                       let matched = updated.nodes.first(where: { $0.name == sel.name || $0.id == sel.id }) {
+                        self.selectedNode = matched
+                    } else {
+                        self.selectedNode = updated.nodes.first
+                    }
+                } else if self.activeSubscription == nil {
+                    self.activeSubscription = subs.first
+                    self.selectedNode = subs.first?.nodes.first
+                }
+            }
+            .store(in: &cancellables)
+        
         loadDefaultRules()
     }
     
@@ -69,11 +89,12 @@ public final class AppState: ObservableObject {
             await LatencyTester.shared.testNodes(nodes) { [weak self] nodeId, delay in
                 DispatchQueue.main.async {
                     guard let self = self, var sub = self.activeSubscription else { return }
+                    let value = delay ?? -1
                     if let idx = sub.nodes.firstIndex(where: { $0.id == nodeId }) {
-                        sub.nodes[idx].latency = delay
+                        sub.nodes[idx].latency = value
                         self.activeSubscription = sub
                         if self.selectedNode?.id == nodeId {
-                            self.selectedNode?.latency = delay
+                            self.selectedNode?.latency = value
                         }
                     }
                 }

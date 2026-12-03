@@ -5,6 +5,7 @@ public struct NodeCard: View {
     public let isSelected: Bool
     public let onSelect: () -> Void
     public let onTestLatency: () -> Void
+    @ObservedObject private var theme = ThemeManager.shared
     @Environment(\.colorScheme) var colorScheme
     
     public init(
@@ -19,78 +20,61 @@ public struct NodeCard: View {
         self.onTestLatency = onTestLatency
     }
     
-    private var cardBackground: Color {
-        if colorScheme == .dark {
-            return isSelected ? YuzuTheme.primaryYuzu.opacity(0.12) : YuzuTheme.cardSurfaceDark
-        } else {
-            return isSelected ? YuzuTheme.primaryYuzu.opacity(0.08) : Color.white
-        }
-    }
-    
-    private var cardBorderColor: Color {
-        if isSelected {
-            return YuzuTheme.primaryYuzu
-        } else {
-            return colorScheme == .dark ? YuzuTheme.borderSubtleDark : YuzuTheme.borderSubtleLight
-        }
-    }
-    
     public var body: some View {
-        Button(action: {
+        let t = theme.tokens(for: colorScheme)
+        return Button(action: {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
             onSelect()
         }) {
             HStack(spacing: 12) {
-                // Mikan Flag Circle with Corner Checkmark (proxy_flag_card)
+                // Mikan Flag Circle with Corner Checkmark
                 ZStack(alignment: .bottomTrailing) {
                     Text(node.flagEmoji)
                         .font(.system(size: 20))
                         .frame(width: 38, height: 38)
-                        .background(colorScheme == .dark ? YuzuTheme.cardSurfaceElevated : Color.gray.opacity(0.1))
+                        .background(t.surfaceContainerHigh)
                         .clipShape(Circle())
                     
                     if isSelected {
                         Circle()
-                            .fill(YuzuTheme.primaryYuzu)
+                            .fill(t.primary)
                             .frame(width: 14, height: 14)
                             .overlay(
                                 Image(systemName: "checkmark")
                                     .font(.system(size: 7, weight: .black))
-                                    .foregroundColor(.white)
+                                    .foregroundColor(t.onPrimary)
                             )
                             .offset(x: 2, y: 2)
                     }
                 }
                 
-                // Node Info (proxy_title & badges)
+                // Node Info
                 VStack(alignment: .leading, spacing: 4) {
                     Text(node.name)
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundColor(.primary)
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundColor(t.onSurface)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
                     
                     HStack(spacing: 6) {
-                        // Protocol Badge (e.g. VLESS, VMESS, TROJAN)
                         Text(node.type.displayName.uppercased())
                             .font(.system(size: 10, weight: .bold))
-                            .foregroundColor(YuzuTheme.primaryYuzu)
-                            .padding(.horizontal, 6)
+                            .foregroundColor(t.onSecondaryContainer)
+                            .padding(.horizontal, 7)
                             .padding(.vertical, 2)
-                            .background(YuzuTheme.primaryYuzu.opacity(0.12))
+                            .background(t.secondaryContainer)
                             .cornerRadius(6)
                         
-                        // Server address subtitle
                         Text("\(node.server):\(node.port)")
                             .font(.system(size: 11, design: .monospaced))
-                            .foregroundColor(.secondary)
+                            .foregroundColor(t.onSurfaceVariant)
                             .lineLimit(1)
                     }
                 }
                 
                 Spacer()
                 
-                // Mikan Latency Capsule (latency_capsule & latency_pill)
+                // Mikan Latency Capsule
                 Button(action: {
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
                     onTestLatency()
@@ -98,7 +82,7 @@ public struct NodeCard: View {
                     HStack(spacing: 5) {
                         if node.isTesting {
                             ProgressView()
-                                .progressViewStyle(CircularProgressViewStyle(tint: YuzuTheme.primaryYuzu))
+                                .progressViewStyle(CircularProgressViewStyle(tint: t.primary))
                                 .scaleEffect(0.6)
                         } else {
                             Circle()
@@ -106,25 +90,24 @@ public struct NodeCard: View {
                                 .frame(width: 7, height: 7)
                             
                             Text(latencyString)
-                                .font(.system(size: 11, weight: .bold, design: .monospaced))
+                                .font(.system(size: 11, weight: .semibold, design: .monospaced))
                                 .foregroundColor(latencyColor)
                         }
                     }
                     .padding(.horizontal, 9)
                     .padding(.vertical, 6)
-                    .background(latencyColor.opacity(0.12))
+                    .background(t.surfaceContainerHigh)
                     .cornerRadius(12)
                 }
                 .buttonStyle(BorderlessButtonStyle())
             }
             .padding(14)
-            .background(cardBackground)
-            .cornerRadius(18)
+            .background(isSelected ? t.primaryContainer.opacity(0.45) : t.surfaceContainer)
+            .cornerRadius(20)
             .overlay(
-                RoundedRectangle(cornerRadius: 18)
-                    .stroke(cardBorderColor, lineWidth: isSelected ? 1.5 : 1)
+                RoundedRectangle(cornerRadius: 20)
+                    .stroke(isSelected ? t.primary : t.outlineVariant.opacity(0.35), lineWidth: isSelected ? 1.5 : 1)
             )
-            .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.25 : 0.03), radius: 6, x: 0, y: 2)
         }
         .buttonStyle(PlainButtonStyle())
     }

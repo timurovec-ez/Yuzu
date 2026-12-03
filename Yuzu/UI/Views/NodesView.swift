@@ -149,11 +149,12 @@ public struct NodesView: View {
                                             Task {
                                                 let delay = await LatencyTester.shared.testNode(node)
                                                 await MainActor.run {
+                                                    let value = delay ?? -1
                                                     if let idx = appState.activeSubscription?.nodes.firstIndex(where: { $0.id == node.id }) {
-                                                        appState.activeSubscription?.nodes[idx].latency = delay
+                                                        appState.activeSubscription?.nodes[idx].latency = value
                                                     }
                                                     if appState.selectedNode?.id == node.id {
-                                                        appState.selectedNode?.latency = delay
+                                                        appState.selectedNode?.latency = value
                                                     }
                                                 }
                                             }

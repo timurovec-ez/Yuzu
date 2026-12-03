@@ -51,6 +51,17 @@ public final class TunnelManager: ObservableObject {
     }
     
     private var resolvedTunnelBundleId: String {
+        if let plugInsURL = Bundle.main.builtInPlugInsURL,
+           let contents = try? FileManager.default.contentsOfDirectory(at: plugInsURL, includingPropertiesForKeys: nil) {
+            for url in contents where url.pathExtension == "appex" {
+                if let extBundle = Bundle(url: url),
+                   let nsExt = extBundle.infoDictionary?["NSExtension"] as? [String: Any],
+                   (nsExt["NSExtensionPointIdentifier"] as? String) == "com.apple.networkextension.packet-tunnel",
+                   let extId = extBundle.bundleIdentifier, !extId.isEmpty {
+                    return extId
+                }
+            }
+        }
         if let mainId = Bundle.main.bundleIdentifier, !mainId.isEmpty {
             return "\(mainId).tunnel"
         }

@@ -14,7 +14,23 @@ public final class CitrusBridge {
         dnsServers: [String] = YuzuConstants.defaultDnsServers
     ) -> String {
         if let raw = subscription?.rawYamlConfig, !raw.isEmpty {
-            return raw
+            var lines = raw.components(separatedBy: .newlines)
+            var hasMode = false
+            var hasController = false
+            for i in lines.indices {
+                let t = lines[i].trimmingCharacters(in: .whitespaces)
+                if t.hasPrefix("mode:") {
+                    lines[i] = "mode: \(mode.rawValue)"
+                    hasMode = true
+                } else if t.hasPrefix("external-controller:") {
+                    lines[i] = "external-controller: 127.0.0.1:\(YuzuConstants.defaultControllerPort)"
+                    hasController = true
+                }
+            }
+            var prefix = ""
+            if !hasMode { prefix += "mode: \(mode.rawValue)\n" }
+            if !hasController { prefix += "external-controller: 127.0.0.1:\(YuzuConstants.defaultControllerPort)\n" }
+            return prefix + lines.joined(separator: "\n")
         }
         var yaml = """
         mixed-port: \(YuzuConstants.defaultMixedPort)
