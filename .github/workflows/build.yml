@@ -20,6 +20,24 @@ jobs:
       - name: Show Xcode Version
         run: xcodebuild -version
 
+      - name: Setup Go for Citrus Core
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+
+      - name: Build CitrusCore.xcframework
+        run: |
+          go install golang.org/x/mobile/cmd/gomobile@latest
+          go install golang.org/x/mobile/cmd/gobind@latest
+          export PATH="$(go env GOPATH)/bin:$PATH"
+          gomobile init
+          git clone --depth 1 https://github.com/getmikan/Citrus.git /tmp/Citrus
+          mkdir -p /tmp/Citrus/mobile
+          cp CitrusBridgeGo/citrus.go /tmp/Citrus/mobile/
+          cd /tmp/Citrus
+          go get golang.org/x/mobile/bind
+          gomobile bind -v -target=ios -o "$GITHUB_WORKSPACE/CitrusCore.xcframework" ./mobile
+
       - name: Archive Project
         run: |
           xcodebuild archive \

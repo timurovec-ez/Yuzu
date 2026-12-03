@@ -54,9 +54,13 @@ public final class TunnelManager: ObservableObject {
         NETunnelProviderManager.loadAllFromPreferences { [weak self] managers, error in
             guard let self = self else { return }
             DispatchQueue.main.async {
+                if let error = error {
+                    LogManager.shared.log("loadAllFromPreferences error: \(error.localizedDescription)", level: "ERROR")
+                }
                 if let existing = managers?.first {
                     self.providerManager = existing
                     self.updateStatusFromManager(existing)
+                    LogManager.shared.log("Loaded existing VPN profile: \(existing.localizedDescription ?? "Yuzu"), status=\(existing.connection.status.rawValue)")
                 } else {
                     let newManager = NETunnelProviderManager()
                     let proto = NETunnelProviderProtocol()
@@ -65,8 +69,15 @@ public final class TunnelManager: ObservableObject {
                     newManager.protocolConfiguration = proto
                     newManager.localizedDescription = YuzuConstants.appName
                     newManager.isEnabled = true
-                    newManager.saveToPreferences { _ in
-                        self.providerManager = newManager
+                    newManager.saveToPreferences { saveError in
+                        DispatchQueue.main.async {
+                            if let saveError = saveError {
+                                LogManager.shared.log("saveToPreferences (new) error: \(saveError.localizedDescription)", level: "ERROR")
+                            } else {
+                                LogManager.shared.log("Created new VPN profile (\(YuzuConstants.tunnelBundleId))")
+                            }
+                            self.providerManager = newManager
+                        }
                     }
                 }
             }
@@ -75,7 +86,9 @@ public final class TunnelManager: ObservableObject {
     
     private func handleStatusChanged(_ notification: Notification) {
         guard let connection = notification.object as? NEVPNConnection else { return }
-        updateStatusFromNEStatus(connection.status)
+        DispatchQueue.main.async {
+            self.updateStatusFromNEStatus(connection.status)
+        }
     }
     
     private func updateStatusFromManager(_ manager: NETunnelProviderManager) {
@@ -83,9 +96,11 @@ public final class TunnelManager: ObservableObject {
     }
     
     private func updateStatusFromNEStatus(_ neStatus: NEVPNStatus) {
+        LogManager.shared.log("NEVPNStatus -> \(neStatus.rawValue) (\(statusName(neStatus)))")
         switch neStatus {
         case .connected:
             status = .connected
+            isStartingOrStopping = false
             SpeedMonitor.shared.startMonitoring()
             fetchPublicIP()
             updateWidgetSharedState(connected: true)
@@ -100,6 +115,7 @@ public final class TunnelManager: ObservableObject {
             status = .reasserting
         case .disconnected, .invalid:
             status = .disconnected
+            isStartingOrStopping = false
             SpeedMonitor.shared.stopMonitoring()
             ipAddress = "---"
             updateWidgetSharedState(connected: false)
@@ -108,6 +124,7 @@ public final class TunnelManager: ObservableObject {
             }
         @unknown default:
             status = .disconnected
+            isStartingOrStopping = false
             SpeedMonitor.shared.stopMonitoring()
             updateWidgetSharedState(connected: false)
             if #available(iOS 16.1, *) {
@@ -116,12 +133,24 @@ public final class TunnelManager: ObservableObject {
         }
     }
     
+    private func statusName(_ s: NEVPNStatus) -> String {
+        switch s {
+        case .invalid: return "invalid"
+        case .disconnected: return "disconnected"
+        case .connecting: return "connecting"
+        case .connected: return "connected"
+        case .reasserting: return "reasserting"
+        case .disconnecting: return "disconnecting"
+        @unknown default: return "unknown"
+        }
+    }
+    
     public func toggleTunnel() {
         toggleTunnel(with: activeNode, subscription: nil)
     }
     
     public func toggleTunnel(with node: ProxyNode?, subscription: Subscription?) {
-        if status.isConnected {
+        if status.isConnected || status == .connecting || status == .reasserting {
             stopTunnel()
         } else {
             startTunnel(with: node, subscription: subscription)
@@ -129,9 +158,15 @@ public final class TunnelManager: ObservableObject {
     }
     
     public func startTunnel(with node: ProxyNode?, subscription: Subscription?) {
-        guard let manager = providerManager else { return }
+        guard let manager = providerManager else {
+            LogManager.shared.log("providerManager is nil, reloading preferences...", level: "WARN")
+            loadTunnelProviderManager()
+            return
+        }
         self.activeNode = node
-        isStartingOrStopping = true
+        self.status = .connecting
+        self.isStartingOrStopping = true
+        LogManager.shared.log("Starting tunnel: node=\(node?.name ?? "nil"), mode=\(currentMode.rawValue), nodesInSub=\(subscription?.nodes.count ?? 0)")
         
         let configYaml = CitrusBridge.shared.generateCitrusConfig(
             subscription: subscription,
@@ -143,12 +178,18 @@ public final class TunnelManager: ObservableObject {
         manager.saveToPreferences { [weak self] error in
             guard let self = self else { return }
             if let error = error {
-                print("Failed to save tunnel preferences: \(error.localizedDescription)")
-                DispatchQueue.main.async { self.isStartingOrStopping = false }
+                LogManager.shared.log("Failed to save tunnel preferences: \(error.localizedDescription)", level: "ERROR")
+                DispatchQueue.main.async {
+                    self.isStartingOrStopping = false
+                    self.status = .disconnected
+                }
                 return
             }
             
-            manager.loadFromPreferences { error in
+            manager.loadFromPreferences { loadError in
+                if let loadError = loadError {
+                    LogManager.shared.log("loadFromPreferences error: \(loadError.localizedDescription)", level: "WARN")
+                }
                 let options: [String: NSObject] = [
                     "configYaml": configYaml as NSString,
                     "mode": self.currentMode.rawValue as NSString
@@ -156,9 +197,9 @@ public final class TunnelManager: ObservableObject {
                 
                 do {
                     try manager.connection.startVPNTunnel(options: options)
+                    LogManager.shared.log("startVPNTunnel called successfully")
                     DispatchQueue.main.async {
                         self.isStartingOrStopping = false
-                        // For preview/simulator demo fallback:
                         #if targetEnvironment(simulator)
                         self.status = .connected
                         SpeedMonitor.shared.startMonitoring()
@@ -166,9 +207,10 @@ public final class TunnelManager: ObservableObject {
                         #endif
                     }
                 } catch {
-                    print("Start tunnel error: \(error.localizedDescription)")
+                    LogManager.shared.log("startVPNTunnel error: \(error.localizedDescription)", level: "ERROR")
                     DispatchQueue.main.async {
                         self.isStartingOrStopping = false
+                        self.status = .disconnected
                         #if targetEnvironment(simulator)
                         self.status = .connected
                         SpeedMonitor.shared.startMonitoring()
@@ -181,6 +223,7 @@ public final class TunnelManager: ObservableObject {
     }
     
     public func stopTunnel() {
+        LogManager.shared.log("Stopping tunnel...")
         guard let manager = providerManager else {
             #if targetEnvironment(simulator)
             self.status = .disconnected
@@ -190,6 +233,7 @@ public final class TunnelManager: ObservableObject {
             return
         }
         
+        self.status = .disconnecting
         manager.connection.stopVPNTunnel()
         DispatchQueue.main.async {
             #if targetEnvironment(simulator)

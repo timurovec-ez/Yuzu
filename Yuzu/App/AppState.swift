@@ -13,6 +13,7 @@ public final class AppState: ObservableObject {
     @Published public var routingRules: [RoutingRule] = []
     
     private let storage = StorageManager.shared
+    private var cancellables = Set<AnyCancellable>()
     
     public init() {
         self.activeSubscription = subManager.subscriptions.first
@@ -23,6 +24,21 @@ public final class AppState: ObservableObject {
         } else {
             self.selectedNode = activeSubscription?.nodes.first
         }
+        
+        tunnel.objectWillChange
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
+        
+        speed.objectWillChange
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
+        
+        subManager.objectWillChange
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
         
         loadDefaultRules()
     }

@@ -23,6 +23,9 @@
 		A10000142CE0000100000001 /* SpeedMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000142CE0000100000001 /* SpeedMonitor.swift */; };
 		A10000152CE0000100000001 /* LatencyTester.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000152CE0000100000001 /* LatencyTester.swift */; };
 		A10000162CE0000100000001 /* CitrusBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000162CE0000100000001 /* CitrusBridge.swift */; };
+		A10000422CE0000100000001 /* LogManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000422CE0000100000001 /* LogManager.swift */; };
+		A20000032CE0000100000001 /* LogManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000422CE0000100000001 /* LogManager.swift */; };
+		A20000042CE0000100000001 /* CitrusCore.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = B20000052CE0000100000001 /* CitrusCore.xcframework */; };
 		A10000172CE0000100000001 /* UriParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000172CE0000100000001 /* UriParser.swift */; };
 		A10000182CE0000100000001 /* MikanPanelParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000182CE0000100000001 /* MikanPanelParser.swift */; };
 		A10000192CE0000100000001 /* ClashYamlParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000192CE0000100000001 /* ClashYamlParser.swift */; };
@@ -94,6 +97,8 @@
 		B10000142CE0000100000001 /* SpeedMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeedMonitor.swift; sourceTree = "<group>"; };
 		B10000152CE0000100000001 /* LatencyTester.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LatencyTester.swift; sourceTree = "<group>"; };
 		B10000162CE0000100000001 /* CitrusBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CitrusBridge.swift; sourceTree = "<group>"; };
+		B10000422CE0000100000001 /* LogManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogManager.swift; sourceTree = "<group>"; };
+		B20000052CE0000100000001 /* CitrusCore.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = CitrusCore.xcframework; sourceTree = SOURCE_ROOT; };
 		B10000172CE0000100000001 /* UriParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UriParser.swift; sourceTree = "<group>"; };
 		B10000182CE0000100000001 /* MikanPanelParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MikanPanelParser.swift; sourceTree = "<group>"; };
 		B10000192CE0000100000001 /* ClashYamlParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClashYamlParser.swift; sourceTree = "<group>"; };
@@ -137,6 +142,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A20000042CE0000100000001 /* CitrusCore.xcframework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -208,6 +214,7 @@
 				B10000142CE0000100000001 /* SpeedMonitor.swift */,
 				B10000152CE0000100000001 /* LatencyTester.swift */,
 				B10000162CE0000100000001 /* CitrusBridge.swift */,
+				B10000422CE0000100000001 /* LogManager.swift */,
 				B10000402CE0000100000001 /* LiveActivityManager.swift */,
 			);
 			path = Core;
@@ -375,6 +382,7 @@
 				A10000142CE0000100000001 /* SpeedMonitor.swift in Sources */,
 				A10000152CE0000100000001 /* LatencyTester.swift in Sources */,
 				A10000162CE0000100000001 /* CitrusBridge.swift in Sources */,
+				A10000422CE0000100000001 /* LogManager.swift in Sources */,
 				A10000172CE0000100000001 /* UriParser.swift in Sources */,
 				A10000182CE0000100000001 /* MikanPanelParser.swift in Sources */,
 				A10000192CE0000100000001 /* ClashYamlParser.swift in Sources */,
@@ -406,6 +414,7 @@
 			files = (
 				A20000012CE0000100000001 /* PacketTunnelProvider.swift in Sources */,
 				A20000022CE0000100000001 /* CitrusCoreWrapper.swift in Sources */,
+				A20000032CE0000100000001 /* LogManager.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -12,6 +12,7 @@ public struct Subscription: Identifiable, Codable, Hashable {
     public var nodes: [ProxyNode]
     public var lastUpdated: Date
     public var autoUpdateIntervalHours: Int
+    public var rawYamlConfig: String?
     
     public init(
         id: UUID = UUID(),
@@ -24,7 +25,8 @@ public struct Subscription: Identifiable, Codable, Hashable {
         resetDay: Int? = nil,
         nodes: [ProxyNode] = [],
         lastUpdated: Date = Date(),
-        autoUpdateIntervalHours: Int = 24
+        autoUpdateIntervalHours: Int = 24,
+        rawYamlConfig: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -37,6 +39,7 @@ public struct Subscription: Identifiable, Codable, Hashable {
         self.nodes = nodes
         self.lastUpdated = lastUpdated
         self.autoUpdateIntervalHours = autoUpdateIntervalHours
+        self.rawYamlConfig = rawYamlConfig
     }
     
     public var usedBytes: Int64 {

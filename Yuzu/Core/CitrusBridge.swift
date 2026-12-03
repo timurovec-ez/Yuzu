@@ -13,6 +13,9 @@ public final class CitrusBridge {
         mode: TunnelRoutingMode,
         dnsServers: [String] = YuzuConstants.defaultDnsServers
     ) -> String {
+        if let raw = subscription?.rawYamlConfig, !raw.isEmpty {
+            return raw
+        }
         var yaml = """
         mixed-port: \(YuzuConstants.defaultMixedPort)
         allow-lan: false

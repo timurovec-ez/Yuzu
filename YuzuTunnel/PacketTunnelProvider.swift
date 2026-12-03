@@ -7,6 +7,7 @@ open class PacketTunnelProvider: NEPacketTunnelProvider {
     
     open override func startTunnel(options: [String : NSObject]?, completionHandler: @escaping (Error?) -> Void) {
         let configYaml = options?["configYaml"] as? String ?? ""
+        LogManager.shared.log("[TunnelExt] startTunnel called, config bytes=\(configYaml.utf8.count)")
         
         // 1. Setup IPv4 TUN Network Settings
         let tunnelNetworkSettings = NEPacketTunnelNetworkSettings(tunnelRemoteAddress: "198.18.0.1")
@@ -33,11 +34,12 @@ open class PacketTunnelProvider: NEPacketTunnelProvider {
         
         setTunnelNetworkSettings(tunnelNetworkSettings) { [weak self] error in
             if let error = error {
+                LogManager.shared.log("[TunnelExt] setTunnelNetworkSettings error: \(error.localizedDescription)", level: "ERROR")
                 completionHandler(error)
                 return
             }
             
-            // 4. Start Citrus / Mihomo core
+            LogManager.shared.log("[TunnelExt] Tunnel network settings applied, starting Citrus core...")
             self?.startCitrusCore(configYaml: configYaml)
             completionHandler(nil)
         }
@@ -52,6 +54,7 @@ open class PacketTunnelProvider: NEPacketTunnelProvider {
     }
     
     open override func stopTunnel(with reason: NEProviderStopReason, completionHandler: @escaping () -> Void) {
+        LogManager.shared.log("[TunnelExt] stopTunnel called, reason=\(reason.rawValue)")
         citrusWrapper?.stop()
         citrusWrapper = nil
         completionHandler()
@@ -71,4 +74,3 @@ open class PacketTunnelProvider: NEPacketTunnelProvider {
         }
     }
 }
-

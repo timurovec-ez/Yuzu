@@ -59,8 +59,12 @@ public final class MikanPanelParser {
         }
         
         // 3. Fallback: Parse Clash/Citrus YAML proxies
+        var rawYaml: String? = nil
         if nodes.isEmpty {
             nodes = ClashYamlParser.parseProxies(content: content)
+            if !nodes.isEmpty {
+                rawYaml = content
+            }
         }
         
         return Subscription(
@@ -72,7 +76,8 @@ public final class MikanPanelParser {
             expireDate: userInfo?.expire,
             resetDay: nil,
             nodes: nodes,
-            lastUpdated: Date()
+            lastUpdated: Date(),
+            rawYamlConfig: rawYaml
         )
     }
 }

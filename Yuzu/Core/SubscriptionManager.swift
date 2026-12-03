@@ -61,6 +61,7 @@ public final class SubscriptionManager: NSObject, ObservableObject, URLSessionTa
         await MainActor.run { isUpdating = true }
         defer { Task { @MainActor in isUpdating = false } }
         
+        LogManager.shared.log("Fetching subscription: \(finalUrl.absoluteString)")
         var request = URLRequest(url: finalUrl)
         DeviceIdentity.shared.applyHeaders(to: &request)
         
@@ -70,6 +71,7 @@ public final class SubscriptionManager: NSObject, ObservableObject, URLSessionTa
         var userInfo: MikanPanelParser.UserInfo?
         var profileTitle: String?
         if let httpRes = response as? HTTPURLResponse {
+            LogManager.shared.log("Subscription HTTP \(httpRes.statusCode), bytes=\(data.count)")
             if let userHeader = httpRes.allHeaderFields["subscription-userinfo"] as? String ??
                                 httpRes.allHeaderFields["Subscription-Userinfo"] as? String {
                 userInfo = MikanPanelParser.parseUserInfoHeader(userHeader)
@@ -84,6 +86,7 @@ public final class SubscriptionManager: NSObject, ObservableObject, URLSessionTa
         let name = !trimmedCustom.isEmpty ? trimmedCustom : (profileTitle ?? finalUrl.host ?? "Профиль")
             
         let sub = MikanPanelParser.parseContent(content, defaultName: name, url: urlString, userInfo: userInfo)
+        LogManager.shared.log("Parsed subscription '\(sub.name)': \(sub.nodes.count) nodes")
         
         await MainActor.run {
             self.subscriptions.removeAll(where: { $0.sourceUrl == urlString })
