@@ -112,6 +112,13 @@ This repository includes a preconfigured GitHub Actions workflow (`.github/workf
 
 ---
 
+## 👥 Contributors
+
+* **[timurovec-ez](https://github.com/timurovec-ez)** — Creator & Maintainer
+* **Antigravity (Google DeepMind)** — AI Engineering Assistant (architecture, UI, Citrus Go bridge & CI/CD)
+
+---
+
 ## 📜 Disclaimer & Licensing
 
 * **Yuzu** is an independent open-source project licensed under the [GNU General Public License v3.0](LICENSE).
