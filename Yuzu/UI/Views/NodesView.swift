@@ -2,6 +2,7 @@
 
 public struct NodesView: View {
     @ObservedObject var appState: AppState
+    @ObservedObject private var theme = ThemeManager.shared
     @State private var searchText = ""
     @State private var selectedGroup = 0 // 0: Все, 1: Прокси, 2: Авто, 3: Запасные
     @State private var isTestingAll = false
@@ -40,7 +41,7 @@ public struct NodesView: View {
     public var body: some View {
         NavigationView {
             ZStack {
-                (colorScheme == .dark ? YuzuTheme.canvasDark : YuzuTheme.canvasLight)
+                theme.tokens(for: colorScheme).background
                     .ignoresSafeArea()
                 
                 VStack(spacing: 12) {

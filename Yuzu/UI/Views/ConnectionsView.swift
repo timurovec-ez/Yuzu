@@ -3,6 +3,7 @@
 public struct ConnectionsView: View {
     @ObservedObject var appState: AppState
     @ObservedObject private var logManager = LogManager.shared
+    @ObservedObject private var theme = ThemeManager.shared
     @State private var selectedSegment = 0
     @State private var copiedLogs = false
     @Environment(\.colorScheme) var colorScheme
@@ -14,7 +15,7 @@ public struct ConnectionsView: View {
     public var body: some View {
         NavigationView {
             ZStack {
-                (colorScheme == .dark ? YuzuTheme.canvasDark : YuzuTheme.canvasLight)
+                theme.tokens(for: colorScheme).background
                     .ignoresSafeArea()
                 
                 VStack(spacing: 0) {

@@ -3,6 +3,7 @@
 public struct HomeView: View {
     @ObservedObject var appState: AppState
     @Binding var selectedTab: MainTab
+    @ObservedObject private var theme = ThemeManager.shared
     @State private var showingSubSheet = false
     @State private var isPowerAnimating = false
     @Environment(\.colorScheme) var colorScheme
@@ -25,10 +26,11 @@ public struct HomeView: View {
     }
     
     public var body: some View {
-        NavigationView {
+        let t = theme.tokens(for: colorScheme)
+        return NavigationView {
             ZStack {
-                // Mikan Expressive Canvas Background
-                (colorScheme == .dark ? YuzuTheme.canvasDark : YuzuTheme.canvasLight)
+                // Mikan Material 3 Canvas Background
+                t.background
                     .ignoresSafeArea()
                 
                 ScrollView(showsIndicators: false) {
@@ -122,63 +124,52 @@ public struct HomeView: View {
     
     // MARK: - Center Power Hero (ExpressivePowerView & power_status_group)
     private var powerStatusGroup: some View {
-        VStack(spacing: 14) {
+        let t = theme.tokens(for: colorScheme)
+        return VStack(spacing: 14) {
             // Status Label (main_status_label)
             Text(statusTitleRu)
-                .font(.system(size: 26, weight: .heavy, design: .rounded))
-                .foregroundColor(statusColor)
-                .animation(.easeInOut, value: isConnected)
+                .font(.system(size: 26, weight: .bold, design: .rounded))
+                .foregroundColor(isConnected ? t.primary : t.onSurface)
+                .animation(.easeInOut(duration: 0.2), value: isConnected)
             
-            // Big Circular Tactile Power Button (main_power_shell - 210x210)
+            // Big Circular Tactile Power Button (Material 3 Expressive)
             ZStack {
-                // Outer Ripple Aura when Connected/Connecting
                 if isConnected || isConnecting {
                     Circle()
-                        .stroke(statusColor.opacity(0.2), lineWidth: 16)
-                        .frame(width: 236, height: 236)
-                        .scaleEffect(isPowerAnimating ? 1.05 : 0.96)
+                        .stroke(t.primary.opacity(0.20), lineWidth: 14)
+                        .frame(width: 226, height: 226)
+                        .scaleEffect(isPowerAnimating ? 1.04 : 0.97)
                         .animation(
                             Animation.easeInOut(duration: 1.8).repeatForever(autoreverses: true),
                             value: isPowerAnimating
                         )
-                    
-                    Circle()
-                        .stroke(statusColor.opacity(0.35), lineWidth: 8)
-                        .frame(width: 216, height: 216)
                 }
                 
                 // Center Tactile Button
                 Button(action: toggleConnection) {
                     ZStack {
                         Circle()
-                            .fill(isConnected ? YuzuTheme.powerGreenGradient : YuzuTheme.powerIdleGradient)
-                            .frame(width: 196, height: 196)
-                            .shadow(
-                                color: (isConnected ? YuzuTheme.successGreen : YuzuTheme.primaryYuzu).opacity(0.4),
-                                radius: isConnected ? 20 : 12,
-                                x: 0,
-                                y: 8
-                            )
+                            .fill(isConnected ? t.primary : (isConnecting ? t.secondaryContainer : t.surfaceContainerHigh))
+                            .frame(width: 192, height: 192)
                         
-                        // Subtle Inner Highlight
                         Circle()
-                            .stroke(Color.white.opacity(0.25), lineWidth: 2)
-                            .frame(width: 194, height: 194)
+                            .stroke(isConnected ? t.primary.opacity(0.4) : t.outlineVariant.opacity(0.5), lineWidth: 1.5)
+                            .frame(width: 192, height: 192)
                         
                         if isConnecting {
                             ProgressView()
-                                .progressViewStyle(CircularProgressViewStyle(tint: .white))
-                                .scaleEffect(1.8)
+                                .progressViewStyle(CircularProgressViewStyle(tint: t.onSecondaryContainer))
+                                .scaleEffect(1.6)
                         } else {
                             VStack(spacing: 8) {
                                 Image(systemName: isConnected ? "shield.fill" : "power")
-                                    .font(.system(size: 54, weight: .bold))
-                                    .foregroundColor(.white)
+                                    .font(.system(size: 50, weight: .semibold))
+                                    .foregroundColor(isConnected ? t.onPrimary : t.onSurface)
                                 
-                                Text(isConnected ? "ВКЛЮЧЕНО" : "ВКЛЮЧИТЬ")
-                                    .font(.system(size: 13, weight: .heavy, design: .rounded))
-                                    .tracking(2)
-                                    .foregroundColor(.white.opacity(0.95))
+                                Text(isConnected ? "ПОДКЛЮЧЕНО" : "ПОДКЛЮЧИТЬ")
+                                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                                    .tracking(1.6)
+                                    .foregroundColor(isConnected ? t.onPrimary : t.onSurfaceVariant)
                             }
                         }
                     }
@@ -190,9 +181,9 @@ public struct HomeView: View {
             }
             
             // Power Hint (main_power_hint)
-            Text(isConnected ? "Нажмите, чтобы отключить" : "Нажмите, чтобы включить")
+            Text(isConnected ? "Нажмите, чтобы отключить" : "Нажмите, чтобы подключить")
                 .font(.system(size: 13, weight: .medium))
-                .foregroundColor(.secondary)
+                .foregroundColor(t.onSurfaceVariant)
             
             // Live Speed Pill (main_speed)
             if isConnected {
@@ -200,32 +191,31 @@ public struct HomeView: View {
                     HStack(spacing: 4) {
                         Image(systemName: "arrow.down")
                             .font(.system(size: 11, weight: .bold))
-                            .foregroundColor(YuzuTheme.successGreen)
+                            .foregroundColor(t.primary)
                         Text(appState.speed.formattedDown)
                             .font(.system(size: 13, weight: .bold, design: .monospaced))
+                            .foregroundColor(t.onSurface)
                     }
                     
                     Text("•")
-                        .foregroundColor(.secondary.opacity(0.5))
+                        .foregroundColor(t.onSurfaceVariant.opacity(0.5))
                     
                     HStack(spacing: 4) {
                         Image(systemName: "arrow.up")
                             .font(.system(size: 11, weight: .bold))
-                            .foregroundColor(YuzuTheme.primaryYuzu)
+                            .foregroundColor(t.secondary)
                         Text(appState.speed.formattedUp)
                             .font(.system(size: 13, weight: .bold, design: .monospaced))
+                            .foregroundColor(t.onSurface)
                     }
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 8)
-                .background(
-                    (colorScheme == .dark ? YuzuTheme.cardSurfaceDark : Color.white)
-                )
+                .background(t.surfaceContainer)
                 .clipShape(Capsule())
                 .overlay(
-                    Capsule().stroke(colorScheme == .dark ? YuzuTheme.borderSubtleDark : YuzuTheme.borderSubtleLight, lineWidth: 1)
+                    Capsule().stroke(t.outlineVariant.opacity(0.4), lineWidth: 1)
                 )
-                .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.3 : 0.05), radius: 6, x: 0, y: 2)
             }
         }
     }
@@ -331,21 +321,19 @@ public struct HomeView: View {
                 
                 HStack(spacing: 6) {
                     ForEach(TunnelRoutingMode.allCases, id: \.self) { mode in
+                        let t = theme.tokens(for: colorScheme)
+                        let selected = (appState.tunnel.currentMode == mode)
                         Button(action: {
                             withAnimation(.spring(response: 0.25, dampingFraction: 0.7)) {
                                 appState.tunnel.setRoutingMode(mode)
                             }
                         }) {
                             Text(mode.title)
-                                .font(.system(size: 13, weight: appState.tunnel.currentMode == mode ? .bold : .medium))
-                                .foregroundColor(appState.tunnel.currentMode == mode ? .white : .primary)
+                                .font(.system(size: 13, weight: selected ? .bold : .medium))
+                                .foregroundColor(selected ? t.onPrimaryContainer : t.onSurface)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 8)
-                                .background(
-                                    appState.tunnel.currentMode == mode ?
-                                    YuzuTheme.primaryYuzu :
-                                    (colorScheme == .dark ? YuzuTheme.cardSurfaceElevated : Color.gray.opacity(0.08))
-                                )
+                                .background(selected ? t.primaryContainer : t.surfaceContainerHigh)
                                 .cornerRadius(16)
                         }
                     }

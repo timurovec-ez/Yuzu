@@ -30,6 +30,7 @@ public enum MainTab: Int, CaseIterable {
 
 public struct CustomTabBar: View {
     @Binding public var selectedTab: MainTab
+    @ObservedObject private var theme = ThemeManager.shared
     @Environment(\.colorScheme) var colorScheme
     
     public init(selectedTab: Binding<MainTab>) {
@@ -37,30 +38,30 @@ public struct CustomTabBar: View {
     }
     
     public var body: some View {
-        HStack {
+        let t = theme.tokens(for: colorScheme)
+        return HStack {
             ForEach(MainTab.allCases, id: \.self) { tab in
+                let isSelected = (selectedTab == tab)
                 Button(action: {
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                    withAnimation(.spring(response: 0.28, dampingFraction: 0.72)) {
+                    withAnimation(.spring(response: 0.28, dampingFraction: 0.78)) {
                         selectedTab = tab
                     }
                 }) {
                     VStack(spacing: 4) {
                         ZStack {
-                            if selectedTab == tab {
-                                Capsule()
-                                    .fill(YuzuTheme.primaryYuzu.opacity(0.16))
-                                    .frame(width: 48, height: 28)
-                            }
+                            Capsule()
+                                .fill(isSelected ? t.secondaryContainer : Color.clear)
+                                .frame(width: 56, height: 30)
                             
                             Image(systemName: tab.icon)
-                                .font(.system(size: 18, weight: selectedTab == tab ? .bold : .medium))
-                                .foregroundColor(selectedTab == tab ? YuzuTheme.primaryYuzu : .secondary)
+                                .font(.system(size: 17, weight: isSelected ? .semibold : .medium))
+                                .foregroundColor(isSelected ? t.onSecondaryContainer : t.onSurfaceVariant)
                         }
                         
                         Text(tab.title)
-                            .font(.system(size: 11, weight: selectedTab == tab ? .bold : .medium))
-                            .foregroundColor(selectedTab == tab ? YuzuTheme.primaryYuzu : .secondary)
+                            .font(.system(size: 11, weight: isSelected ? .semibold : .medium))
+                            .foregroundColor(isSelected ? t.onSurface : t.onSurfaceVariant)
                     }
                     .frame(maxWidth: .infinity)
                 }
@@ -68,16 +69,15 @@ public struct CustomTabBar: View {
             }
         }
         .padding(.top, 8)
-        .padding(.bottom, 28)
+        .padding(.bottom, 26)
         .background(
-            (colorScheme == .dark ? YuzuTheme.cardSurfaceDark : Color.white)
+            t.surfaceContainer
                 .overlay(
                     Rectangle()
-                        .frame(height: 1)
-                        .foregroundColor(colorScheme == .dark ? YuzuTheme.borderSubtleDark : YuzuTheme.borderSubtleLight),
+                        .frame(height: 0.5)
+                        .foregroundColor(t.outlineVariant.opacity(0.4)),
                     alignment: .top
                 )
-                .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.35 : 0.06), radius: 12, x: 0, y: -4)
         )
     }
 }

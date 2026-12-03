@@ -2,10 +2,12 @@
 
 public struct SettingsView: View {
     @ObservedObject var appState: AppState
+    @ObservedObject private var theme = ThemeManager.shared
     @State private var bypassLAN = true
     @State private var blockIPv6 = true
     @State private var dnsServer = "1.1.1.1, 8.8.8.8"
     @State private var isHwidCopied = false
+    @Environment(\.colorScheme) var colorScheme
     
     private let identity = DeviceIdentity.shared
     
@@ -14,8 +16,63 @@ public struct SettingsView: View {
     }
     
     public var body: some View {
-        NavigationView {
+        let t = theme.tokens(for: colorScheme)
+        return NavigationView {
             List {
+                // 0. Внешний вид (Темы Mikan Material 3)
+                Section(header: Text("Внешний вид")) {
+                    Picker("Тема", selection: $theme.darkMode) {
+                        ForEach(AppDarkMode.allCases) { mode in
+                            Text(mode.titleRu).tag(mode)
+                        }
+                    }
+                    .pickerStyle(SegmentedPickerStyle())
+                    .padding(.vertical, 4)
+                    
+                    Toggle("Чистый чёрный (AMOLED)", isOn: $theme.trueBlack)
+                    
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Цветовая палитра")
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundColor(.secondary)
+                        
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 12) {
+                                ForEach(AppThemePalette.allCases) { pal in
+                                    let isSelected = (theme.palette == pal)
+                                    Button(action: {
+                                        withAnimation(.easeInOut(duration: 0.2)) {
+                                            theme.palette = pal
+                                        }
+                                    }) {
+                                        VStack(spacing: 6) {
+                                            ZStack {
+                                                Circle()
+                                                    .fill(pal.previewColor)
+                                                    .frame(width: 36, height: 36)
+                                                if isSelected {
+                                                    Circle()
+                                                        .stroke(t.onSurface, lineWidth: 2.5)
+                                                        .frame(width: 42, height: 42)
+                                                    Image(systemName: "checkmark")
+                                                        .font(.system(size: 13, weight: .bold))
+                                                        .foregroundColor(.black.opacity(0.75))
+                                                }
+                                            }
+                                            Text(pal.titleRu)
+                                                .font(.system(size: 11, weight: isSelected ? .bold : .regular))
+                                                .foregroundColor(isSelected ? t.primary : .secondary)
+                                        }
+                                    }
+                                    .buttonStyle(PlainButtonStyle())
+                                }
+                            }
+                            .padding(.vertical, 4)
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+                
                 // 1. Идентификация устройства (HWID)
                 Section(header: Text("Идентификация устройства (HWID)")) {
                     VStack(alignment: .leading, spacing: 8) {
@@ -86,95 +143,7 @@ public struct SettingsView: View {
                     }
                 }
                 
-                // 2. Кнопка действия (Action Button) и Быстрые команды
-                Section(header: Text("Кнопка действия (Action Button)")) {
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack(spacing: 10) {
-                            ZStack {
-                                RoundedRectangle(cornerRadius: 8)
-                                    .fill(YuzuTheme.primaryYuzu.opacity(0.15))
-                                    .frame(width: 36, height: 36)
-                                Image(systemName: "button.programmable")
-                                    .font(.system(size: 18, weight: .bold))
-                                    .foregroundColor(YuzuTheme.primaryYuzu)
-                            }
-                            
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Action Button (iPhone 15 Pro / 16)")
-                                    .font(.system(size: 14, weight: .bold))
-                                Text("Мгновенное переключение туннеля физической кнопкой")
-                                    .font(.system(size: 11))
-                                    .foregroundColor(.secondary)
-                            }
-                        }
-                        
-                        Divider().padding(.vertical, 2)
-                        
-                        Text("Как настроить:")
-                            .font(.system(size: 12, weight: .bold))
-                        
-                        VStack(alignment: .leading, spacing: 4) {
-                            HStack(alignment: .top, spacing: 6) {
-                                Text("1.")
-                                    .font(.system(size: 11, weight: .bold))
-                                Text("Откройте «Настройки iOS» → «Кнопка действия».")
-                                    .font(.system(size: 11))
-                            }
-                            HStack(alignment: .top, spacing: 6) {
-                                Text("2.")
-                                    .font(.system(size: 11, weight: .bold))
-                                Text("Пролистайте до карточки «Быстрая команда».")
-                                    .font(.system(size: 11))
-                            }
-                            HStack(alignment: .top, spacing: 6) {
-                                Text("3.")
-                                    .font(.system(size: 11, weight: .bold))
-                                Text("Нажмите выбор команды → найдите «Yuzu» → выберите «Переключить туннель Yuzu».")
-                                    .font(.system(size: 11))
-                            }
-                        }
-                        .foregroundColor(.secondary)
-                        
-                        HStack(spacing: 10) {
-                            Button(action: {
-                                if let url = URL(string: UIApplication.openSettingsURLString) {
-                                    UIApplication.shared.open(url)
-                                }
-                            }) {
-                                HStack {
-                                    Image(systemName: "gearshape.fill")
-                                    Text("Настройки iOS")
-                                }
-                                .font(.system(size: 12, weight: .bold))
-                                .foregroundColor(.primary)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 8)
-                                .background(Color.gray.opacity(0.12))
-                                .cornerRadius(10)
-                            }
-                            
-                            Button(action: {
-                                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                                appState.tunnel.toggleTunnel(with: appState.selectedNode, subscription: appState.activeSubscription)
-                            }) {
-                                HStack {
-                                    Image(systemName: "bolt.fill")
-                                    Text("Тест кнопки")
-                                }
-                                .font(.system(size: 12, weight: .bold))
-                                .foregroundColor(.white)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 8)
-                                .background(YuzuTheme.primaryYuzu)
-                                .cornerRadius(10)
-                            }
-                        }
-                        .padding(.top, 4)
-                    }
-                    .padding(.vertical, 4)
-                }
-                
-                // 3. Маршрутизация и сеть
+                // 2. Маршрутизация и сеть
                 Section(header: Text("Маршрутизация и сеть")) {
                     Toggle("Обход локальной сети (LAN)", isOn: $bypassLAN)
                     Toggle("Блокировка IPv6 (Защита от утечек)", isOn: $blockIPv6)

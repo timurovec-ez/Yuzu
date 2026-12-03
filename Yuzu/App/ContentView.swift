@@ -2,12 +2,15 @@
 
 public struct ContentView: View {
     @StateObject private var appState = AppState.shared
+    @ObservedObject private var theme = ThemeManager.shared
     @State private var selectedTab: MainTab = .home
+    @Environment(\.colorScheme) var colorScheme
     
     public init() {}
     
     public var body: some View {
-        ZStack(alignment: .bottom) {
+        let t = theme.tokens(for: colorScheme)
+        return ZStack(alignment: .bottom) {
             // Main Content Screens
             Group {
                 switch selectedTab {
@@ -29,6 +32,8 @@ public struct ContentView: View {
             CustomTabBar(selectedTab: $selectedTab)
         }
         .edgesIgnoringSafeArea(.bottom)
+        .preferredColorScheme(theme.darkMode.preferredColorScheme)
+        .accentColor(t.primary)
     }
 }
 

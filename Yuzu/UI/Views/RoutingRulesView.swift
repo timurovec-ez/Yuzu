@@ -2,6 +2,7 @@
 
 public struct RoutingRulesView: View {
     @ObservedObject var appState: AppState
+    @ObservedObject private var theme = ThemeManager.shared
     @State private var searchText = ""
     @State private var selectedFilter = 0 // 0: Все, 1: Прокси, 2: Прямой, 3: Сброс
     @Environment(\.colorScheme) var colorScheme
@@ -34,7 +35,7 @@ public struct RoutingRulesView: View {
     public var body: some View {
         NavigationView {
             ZStack {
-                (colorScheme == .dark ? YuzuTheme.canvasDark : YuzuTheme.canvasLight)
+                theme.tokens(for: colorScheme).background
                     .ignoresSafeArea()
                 
                 VStack(spacing: 12) {
