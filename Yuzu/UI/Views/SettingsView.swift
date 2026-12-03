@@ -19,94 +19,67 @@ public struct SettingsView: View {
         let t = theme.tokens(for: colorScheme)
         return NavigationView {
             List {
-                // 0. Внешний вид (Темы Mikan Material 3)
-                Section(header: Text("Внешний вид")) {
-                    Picker("Тема", selection: $theme.darkMode) {
-                        ForEach(AppDarkMode.allCases) { mode in
-                            Text(mode.titleRu).tag(mode)
-                        }
-                    }
-                    .pickerStyle(SegmentedPickerStyle())
-                    .padding(.vertical, 4)
-                    
-                    Toggle("Чистый чёрный (AMOLED)", isOn: $theme.trueBlack)
-                    
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("Цветовая палитра")
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundColor(.secondary)
-                        
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 12) {
-                                ForEach(AppThemePalette.allCases) { pal in
-                                    let isSelected = (theme.palette == pal)
-                                    Button(action: {
-                                        withAnimation(.easeInOut(duration: 0.2)) {
-                                            theme.palette = pal
-                                        }
-                                    }) {
-                                        VStack(spacing: 6) {
-                                            ZStack {
-                                                Circle()
-                                                    .fill(pal.previewColor)
-                                                    .frame(width: 36, height: 36)
-                                                if isSelected {
-                                                    Circle()
-                                                        .stroke(t.onSurface, lineWidth: 2.5)
-                                                        .frame(width: 42, height: 42)
-                                                    Image(systemName: "checkmark")
-                                                        .font(.system(size: 13, weight: .bold))
-                                                        .foregroundColor(.black.opacity(0.75))
-                                                }
-                                            }
-                                            Text(pal.titleRu)
-                                                .font(.system(size: 11, weight: isSelected ? .bold : .regular))
-                                                .foregroundColor(isSelected ? t.primary : .secondary)
-                                        }
-                                    }
-                                    .buttonStyle(PlainButtonStyle())
-                                }
+                // 1. Приложение (Тема и Диагностика)
+                Section(header: Text("Приложение")) {
+                    NavigationLink(destination: ThemeAppearanceView()) {
+                        HStack(spacing: 12) {
+                            Image(systemName: "paintpalette.fill")
+                                .foregroundColor(t.primary)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Тема")
+                                    .font(.system(size: 15, weight: .medium))
+                                Text("\(theme.palette.titleRu) · \(theme.darkMode.titleRu)\(theme.trueBlack ? " · AMOLED" : "")")
+                                    .font(.system(size: 12))
+                                    .foregroundColor(.secondary)
                             }
-                            .padding(.vertical, 4)
                         }
+                        .padding(.vertical, 2)
                     }
-                    .padding(.vertical, 4)
+                    
+                    NavigationLink(destination: ConnectionsView(appState: appState)) {
+                        HStack(spacing: 12) {
+                            Image(systemName: "waveform.path.ecg")
+                                .foregroundColor(t.primary)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Журнал и диагностика")
+                                    .font(.system(size: 15, weight: .medium))
+                                Text("Логи ядра, туннеля и активные сокеты")
+                                    .font(.system(size: 12))
+                                    .foregroundColor(.secondary)
+                            }
+                        }
+                        .padding(.vertical, 2)
+                    }
                 }
                 
-                // 1. Идентификация устройства (HWID)
-                Section(header: Text("Идентификация устройства (HWID)")) {
+                // 2. Идентификация устройства (HWID)
+                Section(header: Text("HWID устройства")) {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
-                            Text("HWID устройства")
-                                .font(.system(size: 14, weight: .bold))
+                            Text("Идентификатор (x-hwid)")
+                                .font(.system(size: 14, weight: .semibold))
                             
                             Spacer()
                             
                             Button(action: {
                                 UIPasteboard.general.string = identity.hwid
                                 UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                                withAnimation {
-                                    isHwidCopied = true
-                                }
+                                withAnimation { isHwidCopied = true }
                                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                                    withAnimation {
-                                        isHwidCopied = false
-                                    }
+                                    withAnimation { isHwidCopied = false }
                                 }
                             }) {
                                 HStack(spacing: 4) {
                                     Image(systemName: isHwidCopied ? "checkmark" : "doc.on.doc")
                                         .font(.system(size: 11, weight: .bold))
                                     Text(isHwidCopied ? "Скопировано" : "Копировать")
-                                        .font(.system(size: 12, weight: .bold))
+                                        .font(.system(size: 12, weight: .semibold))
                                 }
-                                .foregroundColor(isHwidCopied ? YuzuTheme.successGreen : YuzuTheme.primaryYuzu)
+                                .foregroundColor(isHwidCopied ? YuzuTheme.successGreen : t.onSecondaryContainer)
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 5)
-                                .background(
-                                    (isHwidCopied ? YuzuTheme.successGreen : YuzuTheme.primaryYuzu).opacity(0.12)
-                                )
-                                .cornerRadius(8)
+                                .background(isHwidCopied ? YuzuTheme.successGreen.opacity(0.15) : t.secondaryContainer)
+                                .clipShape(Capsule())
                             }
                             .buttonStyle(BorderlessButtonStyle())
                         }
@@ -119,15 +92,11 @@ public struct SettingsView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .background(Color.gray.opacity(0.08))
                             .cornerRadius(8)
-                        
-                        Text("Стабильный SHA-256 отпечаток устройства. Автоматически передается в заголовке x-hwid при загрузке подписок и запросах к серверу.")
-                            .font(.system(size: 11))
-                            .foregroundColor(.secondary)
                     }
                     .padding(.vertical, 4)
                     
                     HStack {
-                        Text("Модель устройства")
+                        Text("Модель")
                         Spacer()
                         Text(identity.deviceModel)
                             .font(.system(size: 13, design: .monospaced))
@@ -135,7 +104,7 @@ public struct SettingsView: View {
                     }
                     
                     HStack {
-                        Text("Операционная система")
+                        Text("Система")
                         Spacer()
                         Text("\(identity.deviceOS) \(identity.osVersion)")
                             .font(.system(size: 13, design: .monospaced))
@@ -143,13 +112,13 @@ public struct SettingsView: View {
                     }
                 }
                 
-                // 2. Маршрутизация и сеть
-                Section(header: Text("Маршрутизация и сеть")) {
+                // 3. Маршрутизация и сеть
+                Section(header: Text("Параметры VPN")) {
                     Toggle("Обход локальной сети (LAN)", isOn: $bypassLAN)
-                    Toggle("Блокировка IPv6 (Защита от утечек)", isOn: $blockIPv6)
+                    Toggle("Блокировка IPv6", isOn: $blockIPv6)
                     
                     HStack {
-                        Text("Пользовательский DNS")
+                        Text("DNS серверы")
                         Spacer()
                         TextField("1.1.1.1, 8.8.8.8", text: $dnsServer)
                             .multilineTextAlignment(.trailing)
@@ -157,60 +126,20 @@ public struct SettingsView: View {
                     }
                 }
                 
-                // 4. Ядро Citrus Proxy
-                Section(header: Text("Ядро Citrus Proxy")) {
-                    HStack {
-                        Text("Версия ядра")
-                        Spacer()
-                        Text("Citrus v1.18.0 (Встроенное)")
-                            .font(.system(size: 13, design: .monospaced))
-                            .foregroundColor(.secondary)
-                    }
-                    
-                    HStack {
-                        Text("Локальный Mixed порт")
-                        Spacer()
-                        Text("\(YuzuConstants.defaultMixedPort)")
-                            .font(.system(size: 13, design: .monospaced))
-                            .foregroundColor(.secondary)
-                    }
-                    
-                    HStack {
-                        Text("REST контроллер")
-                        Spacer()
-                        Text("127.0.0.1:\(YuzuConstants.defaultControllerPort)")
-                            .font(.system(size: 13, design: .monospaced))
-                            .foregroundColor(.secondary)
-                    }
-                }
-                
-                // 5. О клиенте
+                // 4. О приложении
                 Section(header: Text("О приложении")) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack(spacing: 8) {
-                            Text(YuzuConstants.appName)
-                                .font(.system(size: 16, weight: .bold))
-                                .foregroundColor(YuzuTheme.primaryYuzu)
-                            
-                            Text("Неофициальный клиент")
-                                .font(.system(size: 10, weight: .bold))
-                                .foregroundColor(YuzuTheme.primaryYuzu)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(YuzuTheme.primaryYuzu.opacity(0.15))
-                                .cornerRadius(6)
-                        }
-                        
-                        Text("Yuzu — независимый iOS-клиент на базе ядра Citrus с открытым исходным кодом.")
-                            .font(.system(size: 13))
+                    HStack {
+                        Text("Приложение")
+                        Spacer()
+                        Text("\(YuzuConstants.appName) \(YuzuConstants.version) (\(YuzuConstants.buildNumber))")
+                            .font(.system(size: 13, design: .monospaced))
                             .foregroundColor(.secondary)
                     }
-                    .padding(.vertical, 4)
                     
                     HStack {
-                        Text("Версия")
+                        Text("Ядро")
                         Spacer()
-                        Text("\(YuzuConstants.version) (\(YuzuConstants.buildNumber))")
+                        Text("Citrus (Mihomo)")
                             .font(.system(size: 13, design: .monospaced))
                             .foregroundColor(.secondary)
                     }
@@ -219,6 +148,154 @@ public struct SettingsView: View {
             .listStyle(InsetGroupedListStyle())
             .navigationTitle("Настройки")
             .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+}
+
+// MARK: - Mikan-Style Appearance / Theme Screen
+public struct ThemeAppearanceView: View {
+    @ObservedObject private var theme = ThemeManager.shared
+    @Environment(\.colorScheme) var colorScheme
+    
+    private let columns = [
+        GridItem(.flexible(), spacing: 12),
+        GridItem(.flexible(), spacing: 12)
+    ]
+    
+    public var body: some View {
+        let t = theme.tokens(for: colorScheme)
+        return ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 20) {
+                // 1. Dark Mode 3-Segment Pill (Авто | Светлая | Тёмная)
+                HStack(spacing: 0) {
+                    ForEach(AppDarkMode.allCases) { mode in
+                        let selected = (theme.darkMode == mode)
+                        Button(action: {
+                            withAnimation(.easeInOut(duration: 0.2)) {
+                                theme.darkMode = mode
+                            }
+                        }) {
+                            Text(mode == .system ? "Авто" : mode.titleRu)
+                                .font(.system(size: 14, weight: selected ? .semibold : .regular))
+                                .foregroundColor(selected ? t.onSecondaryContainer : t.onSurface)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 10)
+                                .background(selected ? t.secondaryContainer : Color.clear)
+                        }
+                    }
+                }
+                .clipShape(Capsule())
+                .overlay(
+                    Capsule().stroke(t.outlineVariant, lineWidth: 1)
+                )
+                
+                // 2. Palette Section
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Цвет темы")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundColor(t.onSurface)
+                    Text("Палитра: \(theme.palette.titleRu)")
+                        .font(.system(size: 12))
+                        .foregroundColor(t.onSurfaceVariant)
+                }
+                
+                LazyVGrid(columns: columns, spacing: 12) {
+                    ForEach(AppThemePalette.allCases) { pal in
+                        paletteCard(pal, tokens: t)
+                    }
+                }
+                
+                // 3. True Black AMOLED Toggle
+                HStack {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Чисто чёрный режим")
+                            .font(.system(size: 15, weight: .medium))
+                            .foregroundColor(t.onSurface)
+                        Text("Использует чёрные поверхности в тёмной теме для OLED-экранов.")
+                            .font(.system(size: 12))
+                            .foregroundColor(t.onSurfaceVariant)
+                    }
+                    
+                    Spacer()
+                    
+                    Toggle("", isOn: $theme.trueBlack)
+                        .labelsHidden()
+                }
+                .padding(16)
+                .background(t.surfaceContainer)
+                .cornerRadius(20)
+            }
+            .padding(.horizontal, 18)
+            .padding(.top, 14)
+            .padding(.bottom, 110)
+        }
+        .background(t.background.ignoresSafeArea())
+        .navigationTitle("Тема")
+        .navigationBarTitleDisplayMode(.large)
+    }
+    
+    private func paletteCard(_ pal: AppThemePalette, tokens t: M3ColorTokens) -> some View {
+        let isSelected = (theme.palette == pal)
+        let palDark = paletteColors(pal)
+        return Button(action: {
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            withAnimation(.easeInOut(duration: 0.2)) {
+                theme.palette = pal
+            }
+        }) {
+            VStack(spacing: 10) {
+                // 4-quadrant Mikan pie swatch
+                ZStack {
+                    Circle()
+                        .fill(palDark.bg)
+                        .frame(width: 44, height: 44)
+                    
+                    HStack(spacing: 0) {
+                        VStack(spacing: 0) {
+                            palDark.light.frame(width: 22, height: 22)
+                            palDark.container.frame(width: 22, height: 22)
+                        }
+                        VStack(spacing: 0) {
+                            palDark.accent.frame(width: 22, height: 22)
+                            palDark.dark.frame(width: 22, height: 22)
+                        }
+                    }
+                    .frame(width: 44, height: 44)
+                    .clipShape(Circle())
+                }
+                
+                Text(pal.titleRu)
+                    .font(.system(size: 13, weight: isSelected ? .semibold : .regular))
+                    .foregroundColor(t.onSurface)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 16)
+            .background(palDark.cardBg.opacity(colorScheme == .dark ? 0.28 : 0.7))
+            .cornerRadius(20)
+            .overlay(
+                RoundedRectangle(cornerRadius: 20)
+                    .stroke(isSelected ? t.primary : t.outlineVariant.opacity(0.35), lineWidth: isSelected ? 2 : 1)
+            )
+        }
+        .buttonStyle(PlainButtonStyle())
+    }
+    
+    private func paletteColors(_ pal: AppThemePalette) -> (light: Color, accent: Color, dark: Color, container: Color, bg: Color, cardBg: Color) {
+        switch pal {
+        case .clash:
+            return (Color(hex: 0xCBEAD4), Color(hex: 0x914600), Color(hex: 0xFFB779), Color(hex: 0xE3EAE0), Color(hex: 0x101813), Color(hex: 0xEBF0E8))
+        case .blue:
+            return (Color(hex: 0xD9E2FF), Color(hex: 0x2563EB), Color(hex: 0x0E479A), Color(hex: 0xEAF0FF), Color(hex: 0x11131A), Color(hex: 0xF0F4FF))
+        case .violet:
+            return (Color(hex: 0xEADDFF), Color(hex: 0x7C3AED), Color(hex: 0x4F378B), Color(hex: 0xF0E9FA), Color(hex: 0x141218), Color(hex: 0xF8F1FF))
+        case .rose:
+            return (Color(hex: 0xFFD9E2), Color(hex: 0xC0265A), Color(hex: 0x94003E), Color(hex: 0xF9E9ED), Color(hex: 0x1A1114), Color(hex: 0xFFF0F4))
+        case .amber:
+            return (Color(hex: 0xFFDFA3), Color(hex: 0x8A5A00), Color(hex: 0x684000), Color(hex: 0xF2E9D6), Color(hex: 0x18130B), Color(hex: 0xFBF2DF))
+        case .mint:
+            return (Color(hex: 0xA8F2DF), Color(hex: 0x00856F), Color(hex: 0x005345), Color(hex: 0xE5F1ED), Color(hex: 0x0E1513), Color(hex: 0xEDF8F4))
+        case .graphite:
+            return (Color(hex: 0xD8E5F5), Color(hex: 0x54616F), Color(hex: 0x3D4855), Color(hex: 0xEAEEF2), Color(hex: 0x121417), Color(hex: 0xF0F3F7))
         }
     }
 }

@@ -4,12 +4,14 @@ public struct SubscriptionsView: View {
     @ObservedObject var appState: AppState
     @Environment(\.presentationMode) var presentationMode
     
+    private let isTabRoot: Bool
     @State private var inputUrl: String = ""
     @State private var customName: String = ""
     @State private var errorMessage: String?
     
-    public init(appState: AppState) {
+    public init(appState: AppState, isTabRoot: Bool = false) {
         self.appState = appState
+        self.isTabRoot = isTabRoot
     }
     
     public var body: some View {
@@ -129,9 +131,13 @@ public struct SubscriptionsView: View {
                 }
             }
             .listStyle(InsetGroupedListStyle())
-            .navigationTitle("Подписки и профили")
-            .navigationBarItems(trailing: Button("Готово") {
-                presentationMode.wrappedValue.dismiss()
+            .navigationTitle("Подписки")
+            .navigationBarItems(trailing: Group {
+                if !isTabRoot {
+                    Button("Готово") {
+                        presentationMode.wrappedValue.dismiss()
+                    }
+                }
             })
         }
     }

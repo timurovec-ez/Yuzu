@@ -3,6 +3,7 @@
 public struct NodesView: View {
     @ObservedObject var appState: AppState
     @ObservedObject private var theme = ThemeManager.shared
+    @Environment(\.presentationMode) var presentationMode
     @State private var searchText = ""
     @State private var selectedGroup = 0 // 0: Все, 1: Прокси, 2: Авто, 3: Запасные
     @State private var isTestingAll = false
@@ -168,6 +169,9 @@ public struct NodesView: View {
             }
             .navigationTitle("Серверы и прокси")
             .navigationBarTitleDisplayMode(.inline)
+            .navigationBarItems(trailing: Button("Готово") {
+                presentationMode.wrappedValue.dismiss()
+            })
         }
     }
 }

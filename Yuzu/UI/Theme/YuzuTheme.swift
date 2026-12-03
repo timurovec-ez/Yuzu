@@ -173,15 +173,15 @@ public final class ThemeManager: ObservableObject {
                 background: Color(hex: 0xF7FAF5),
                 surface: Color(hex: 0xF7FAF5),
                 surfaceContainerLow: Color(hex: 0xF1F5EE),
-                surfaceContainer: Color(hex: 0xEBF0E8),
-                surfaceContainerHigh: Color(hex: 0xE3EAE0),
+                surfaceContainer: Color(hex: 0xECEFE9),
+                surfaceContainerHigh: Color(hex: 0xE3E8DF),
                 primary: Color(hex: 0x914600),
                 onPrimary: Color(hex: 0xFFFFFF),
                 primaryContainer: Color(hex: 0xFFDCBE),
                 onPrimaryContainer: Color(hex: 0x2F1400),
-                secondary: Color(hex: 0x455348),
-                secondaryContainer: Color(hex: 0xD9E6DA),
-                onSecondaryContainer: Color(hex: 0x17211B),
+                secondary: Color(hex: 0x3D664B),
+                secondaryContainer: Color(hex: 0xCBEAD4),
+                onSecondaryContainer: Color(hex: 0x102A1A),
                 onSurface: Color(hex: 0x17211B),
                 onSurfaceVariant: Color(hex: 0x455348),
                 outlineVariant: Color(hex: 0xC4D0C5)
@@ -478,5 +478,39 @@ public struct CardModifier: ViewModifier {
 public extension View {
     func yuzuCard(elevation: CGFloat = 24) -> some View {
         modifier(CardModifier(cornerRadius: elevation))
+    }
+}
+
+// MARK: - Material 3 Expressive 12-Lobe Scallop / Cookie Shape
+public struct M3ScallopCookieShape: Shape {
+    public var lobes: Int = 12
+    public var amplitude: CGFloat = 0.065
+    
+    public init(lobes: Int = 12, amplitude: CGFloat = 0.065) {
+        self.lobes = lobes
+        self.amplitude = amplitude
+    }
+    
+    public func path(in rect: CGRect) -> Path {
+        let center = CGPoint(x: rect.midX, y: rect.midY)
+        let baseRadius = min(rect.width, rect.height) * 0.5 * (1.0 - amplitude)
+        let amp = min(rect.width, rect.height) * 0.5 * amplitude
+        let steps = 180
+        var path = Path()
+        for i in 0...steps {
+            let theta = (Double(i) / Double(steps)) * 2.0 * Double.pi
+            let r = baseRadius + amp * CGFloat(cos(Double(lobes) * theta))
+            let pt = CGPoint(
+                x: center.x + r * CGFloat(cos(theta)),
+                y: center.y + r * CGFloat(sin(theta))
+            )
+            if i == 0 {
+                path.move(to: pt)
+            } else {
+                path.addLine(to: pt)
+            }
+        }
+        path.closeSubpath()
+        return path
     }
 }

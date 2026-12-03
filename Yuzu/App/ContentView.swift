@@ -16,12 +16,10 @@ public struct ContentView: View {
                 switch selectedTab {
                 case .home:
                     HomeView(appState: appState, selectedTab: $selectedTab)
-                case .nodes:
-                    NodesView(appState: appState)
+                case .subscriptions:
+                    SubscriptionsView(appState: appState, isTabRoot: true)
                 case .rules:
                     RoutingRulesView(appState: appState)
-                case .logs:
-                    ConnectionsView(appState: appState)
                 case .settings:
                     SettingsView(appState: appState)
                 }

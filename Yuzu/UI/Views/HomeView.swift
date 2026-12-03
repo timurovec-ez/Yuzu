@@ -5,6 +5,7 @@ public struct HomeView: View {
     @Binding var selectedTab: MainTab
     @ObservedObject private var theme = ThemeManager.shared
     @State private var showingSubSheet = false
+    @State private var showingNodesSheet = false
     @State private var isPowerAnimating = false
     @Environment(\.colorScheme) var colorScheme
     
@@ -18,7 +19,7 @@ public struct HomeView: View {
     }
     
     private var isConnecting: Bool {
-        appState.tunnel.isStartingOrStopping
+        appState.tunnel.isStartingOrStopping || appState.tunnel.status == .connecting || appState.tunnel.status == .reasserting
     }
     
     private var hasSubscription: Bool {
@@ -29,171 +30,115 @@ public struct HomeView: View {
         let t = theme.tokens(for: colorScheme)
         return NavigationView {
             ZStack {
-                // Mikan Material 3 Canvas Background
                 t.background
                     .ignoresSafeArea()
                 
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: 20) {
-                        // 1. Top Bar (Mikan main_top_bar)
+                    VStack(spacing: 18) {
                         headerBar
                             .padding(.horizontal, 20)
-                            .padding(.top, 10)
+                            .padding(.top, 8)
                         
                         if !hasSubscription && appState.subManager.subscriptions.isEmpty {
-                            // Empty State (main_home_empty_state)
                             emptyStateView
                                 .padding(.horizontal, 24)
-                                .padding(.top, 40)
+                                .padding(.top, 36)
                         } else {
-                            // 2. Power Hero Section (power_status_group)
                             powerStatusGroup
-                                .padding(.top, 10)
+                                .padding(.top, 4)
                             
-                            // 3. Main Routing Card (main_routing_card)
                             mainRoutingCard
-                                .padding(.horizontal, 16)
-                            
-                            // 4. Quick Navigation Hub Tiles
-                            quickNavigationHub
-                                .padding(.horizontal, 16)
+                                .padding(.horizontal, 18)
                         }
                     }
-                    .padding(.bottom, 100) // Bottom tab bar clearance
+                    .padding(.bottom, 110)
                 }
             }
             .navigationBarHidden(true)
             .sheet(isPresented: $showingSubSheet) {
                 SubscriptionsView(appState: appState)
             }
+            .sheet(isPresented: $showingNodesSheet) {
+                NodesView(appState: appState)
+            }
         }
     }
     
-    // MARK: - Header Bar
+    // MARK: - Top Bar (Mikan main_top_bar)
     private var headerBar: some View {
-        HStack(spacing: 12) {
-            // Yuzu Pomelo Logo
+        let t = theme.tokens(for: colorScheme)
+        return HStack(spacing: 10) {
             ZStack {
                 Circle()
-                    .fill(YuzuTheme.citrusGradient)
-                    .frame(width: 38, height: 38)
-                    .shadow(color: YuzuTheme.primaryYuzu.opacity(0.3), radius: 6, x: 0, y: 3)
-                
-                Image(systemName: "leaf.circle.fill")
-                    .font(.system(size: 22))
-                    .foregroundColor(.white)
+                    .fill(t.primaryContainer)
+                    .frame(width: 34, height: 34)
+                Image(systemName: "leaf.fill")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundColor(t.onPrimaryContainer)
             }
             
-            VStack(alignment: .leading, spacing: 1) {
-                HStack(spacing: 6) {
-                    Text(YuzuConstants.appName)
-                        .font(.system(size: 22, weight: .bold, design: .rounded))
-                        .foregroundColor(.primary)
-                    
-                    Text("Citrus")
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundColor(YuzuTheme.primaryYuzu)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(YuzuTheme.primaryYuzu.opacity(0.12))
-                        .cornerRadius(6)
-                }
-                
-                Text(YuzuConstants.appSubTitleRu)
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundColor(.secondary)
-            }
+            Text(YuzuConstants.appName)
+                .font(.system(size: 22, weight: .semibold, design: .rounded))
+                .foregroundColor(t.onSurface)
             
             Spacer()
             
-            // Add Profile Button (top_add_button)
             Button(action: { showingSubSheet = true }) {
                 Image(systemName: "plus")
-                    .font(.system(size: 16, weight: .bold))
-                    .foregroundColor(.primary)
-                    .frame(width: 42, height: 42)
-                    .background(colorScheme == .dark ? YuzuTheme.cardSurfaceDark : Color.white)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundColor(t.onSecondaryContainer)
+                    .frame(width: 40, height: 40)
+                    .background(t.secondaryContainer)
                     .clipShape(Circle())
-                    .overlay(
-                        Circle().stroke(colorScheme == .dark ? YuzuTheme.borderSubtleDark : YuzuTheme.borderSubtleLight, lineWidth: 1)
-                    )
-                    .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.3 : 0.05), radius: 6, x: 0, y: 2)
             }
         }
     }
     
-    // MARK: - Center Power Hero (ExpressivePowerView & power_status_group)
+    // MARK: - Center Power Scallop (Mikan ExpressivePowerView)
     private var powerStatusGroup: some View {
         let t = theme.tokens(for: colorScheme)
         return VStack(spacing: 14) {
-            // Status Label (main_status_label)
             Text(statusTitleRu)
-                .font(.system(size: 26, weight: .bold, design: .rounded))
+                .font(.system(size: 28, weight: .regular, design: .rounded))
                 .foregroundColor(isConnected ? t.primary : t.onSurface)
                 .animation(.easeInOut(duration: 0.2), value: isConnected)
             
-            // Big Circular Tactile Power Button (Material 3 Expressive)
-            ZStack {
-                if isConnected || isConnecting {
-                    Circle()
-                        .stroke(t.primary.opacity(0.20), lineWidth: 14)
-                        .frame(width: 226, height: 226)
-                        .scaleEffect(isPowerAnimating ? 1.04 : 0.97)
-                        .animation(
-                            Animation.easeInOut(duration: 1.8).repeatForever(autoreverses: true),
-                            value: isPowerAnimating
-                        )
-                }
-                
-                // Center Tactile Button
-                Button(action: toggleConnection) {
-                    ZStack {
-                        Circle()
-                            .fill(isConnected ? t.primary : (isConnecting ? t.secondaryContainer : t.surfaceContainerHigh))
-                            .frame(width: 192, height: 192)
-                        
-                        Circle()
-                            .stroke(isConnected ? t.primary.opacity(0.4) : t.outlineVariant.opacity(0.5), lineWidth: 1.5)
-                            .frame(width: 192, height: 192)
-                        
-                        if isConnecting {
-                            ProgressView()
-                                .progressViewStyle(CircularProgressViewStyle(tint: t.onSecondaryContainer))
-                                .scaleEffect(1.6)
-                        } else {
-                            VStack(spacing: 8) {
-                                Image(systemName: isConnected ? "shield.fill" : "power")
-                                    .font(.system(size: 50, weight: .semibold))
-                                    .foregroundColor(isConnected ? t.onPrimary : t.onSurface)
-                                
-                                Text(isConnected ? "ПОДКЛЮЧЕНО" : "ПОДКЛЮЧИТЬ")
-                                    .font(.system(size: 12, weight: .bold, design: .rounded))
-                                    .tracking(1.6)
-                                    .foregroundColor(isConnected ? t.onPrimary : t.onSurfaceVariant)
-                            }
-                        }
+            Button(action: toggleConnection) {
+                ZStack {
+                    M3ScallopCookieShape(lobes: 12, amplitude: 0.065)
+                        .fill(isConnected ? t.primary : t.secondaryContainer)
+                        .frame(width: 186, height: 186)
+                        .rotationEffect(.degrees(isConnected && isPowerAnimating ? 15 : 0))
+                        .animation(.easeInOut(duration: 1.6), value: isConnected)
+                    
+                    if isConnecting {
+                        ProgressView()
+                            .progressViewStyle(CircularProgressViewStyle(tint: isConnected ? t.onPrimary : t.onSecondaryContainer))
+                            .scaleEffect(1.5)
+                    } else {
+                        Image(systemName: isConnected ? "shield.fill" : "power")
+                            .font(.system(size: 52, weight: .medium))
+                            .foregroundColor(isConnected ? t.onPrimary : t.onSecondaryContainer)
                     }
                 }
-                .buttonStyle(ScaleButtonStyle())
             }
+            .buttonStyle(ScaleButtonStyle())
             .onAppear {
                 isPowerAnimating = true
             }
             
-            // Power Hint (main_power_hint)
-            Text(isConnected ? "Нажмите, чтобы отключить" : "Нажмите, чтобы подключить")
-                .font(.system(size: 13, weight: .medium))
+            Text(isConnected ? "Нажмите, чтобы отключить" : "Нажмите, чтобы включить")
+                .font(.system(size: 13))
                 .foregroundColor(t.onSurfaceVariant)
             
-            // Live Speed Pill (main_speed)
             if isConnected {
-                HStack(spacing: 16) {
+                HStack(spacing: 14) {
                     HStack(spacing: 4) {
                         Image(systemName: "arrow.down")
                             .font(.system(size: 11, weight: .bold))
                             .foregroundColor(t.primary)
                         Text(appState.speed.formattedDown)
-                            .font(.system(size: 13, weight: .bold, design: .monospaced))
+                            .font(.system(size: 12, weight: .semibold, design: .monospaced))
                             .foregroundColor(t.onSurface)
                     }
                     
@@ -205,287 +150,196 @@ public struct HomeView: View {
                             .font(.system(size: 11, weight: .bold))
                             .foregroundColor(t.secondary)
                         Text(appState.speed.formattedUp)
-                            .font(.system(size: 13, weight: .bold, design: .monospaced))
+                            .font(.system(size: 12, weight: .semibold, design: .monospaced))
                             .foregroundColor(t.onSurface)
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 6)
                 .background(t.surfaceContainer)
                 .clipShape(Capsule())
-                .overlay(
-                    Capsule().stroke(t.outlineVariant.opacity(0.4), lineWidth: 1)
-                )
             }
         }
     }
     
-    // MARK: - Main Routing Card (Material 3 main_routing_card)
+    // MARK: - Main Routing Card (Mikan 28dp Surface Card)
     private var mainRoutingCard: some View {
-        VStack(spacing: 0) {
-            // 1. Active Subscription Row (main_active_profile_row)
-            VStack(alignment: .leading, spacing: 12) {
+        let t = theme.tokens(for: colorScheme)
+        return VStack(alignment: .leading, spacing: 14) {
+            // 1. Subscription Row
+            Button(action: { showingSubSheet = true }) {
                 HStack(spacing: 14) {
                     ZStack {
                         Circle()
-                            .fill(YuzuTheme.primaryYuzu.opacity(0.12))
-                            .frame(width: 44, height: 44)
-                        Image(systemName: "folder.fill")
-                            .font(.system(size: 18))
-                            .foregroundColor(YuzuTheme.primaryYuzu)
+                            .fill(t.surfaceContainerHigh)
+                            .frame(width: 40, height: 40)
+                        Image(systemName: "list.bullet.rectangle.portrait")
+                            .font(.system(size: 16, weight: .medium))
+                            .foregroundColor(t.primary)
                     }
                     
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("ПОДПИСКА")
-                            .font(.system(size: 11, weight: .bold))
-                            .foregroundColor(.secondary)
-                            .tracking(0.5)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Подписка")
+                            .font(.system(size: 12))
+                            .foregroundColor(t.onSurfaceVariant)
                         
-                        Text(appState.activeSubscription?.name ?? "Подписка не выбрана")
-                            .font(.system(size: 16, weight: .bold))
-                            .foregroundColor(.primary)
+                        Text(appState.activeSubscription?.name ?? "Не выбрана")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundColor(t.onSurface)
                             .lineLimit(1)
                         
                         if let sub = appState.activeSubscription {
                             Text("\(sub.formattedUsed) / \(sub.formattedTotal) · \(sub.formattedExpire)")
                                 .font(.system(size: 12))
-                                .foregroundColor(.secondary)
-                        }
-                    }
-                    
-                    Spacer()
-                }
-                
-                // Traffic Progress bar
-                if let sub = appState.activeSubscription, sub.totalBytes > 0 {
-                    ProgressView(value: sub.usagePercentage)
-                        .accentColor(YuzuTheme.primaryYuzu)
-                        .frame(height: 5)
-                        .clipShape(Capsule())
-                }
-                
-                // Action Buttons (main_active_profile_actions)
-                HStack(spacing: 10) {
-                    Button(action: {
-                        Task {
-                            if let sub = appState.activeSubscription {
-                                _ = try? await appState.subManager.updateSubscription(sub)
-                            }
-                        }
-                    }) {
-                        HStack(spacing: 6) {
-                            if appState.subManager.isUpdating {
-                                ProgressView()
-                                    .progressViewStyle(CircularProgressViewStyle(tint: YuzuTheme.primaryYuzu))
-                                    .scaleEffect(0.8)
-                            } else {
-                                Image(systemName: "arrow.clockwise")
-                                    .font(.system(size: 12, weight: .semibold))
-                            }
-                            Text("Обновить")
-                                .font(.system(size: 13, weight: .semibold))
-                        }
-                        .foregroundColor(.primary)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 9)
-                        .background(colorScheme == .dark ? YuzuTheme.cardSurfaceElevated : Color.gray.opacity(0.08))
-                        .cornerRadius(18)
-                    }
-                    
-                    Button(action: { showingSubSheet = true }) {
-                        HStack(spacing: 6) {
-                            Image(systemName: "list.bullet")
-                                .font(.system(size: 12, weight: .semibold))
-                            Text("Профили")
-                                .font(.system(size: 13, weight: .semibold))
-                        }
-                        .foregroundColor(.primary)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 9)
-                        .background(colorScheme == .dark ? YuzuTheme.cardSurfaceElevated : Color.gray.opacity(0.08))
-                        .cornerRadius(18)
-                    }
-                }
-            }
-            .padding(18)
-            
-            Divider()
-                .padding(.horizontal, 16)
-            
-            // 2. Mode Selector Segment (main_mode_segment)
-            VStack(alignment: .leading, spacing: 10) {
-                Text("РЕЖИМ МАРШРУТИЗАЦИИ")
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundColor(.secondary)
-                    .tracking(0.5)
-                
-                HStack(spacing: 6) {
-                    ForEach(TunnelRoutingMode.allCases, id: \.self) { mode in
-                        let t = theme.tokens(for: colorScheme)
-                        let selected = (appState.tunnel.currentMode == mode)
-                        Button(action: {
-                            withAnimation(.spring(response: 0.25, dampingFraction: 0.7)) {
-                                appState.tunnel.setRoutingMode(mode)
-                            }
-                        }) {
-                            Text(mode.title)
-                                .font(.system(size: 13, weight: selected ? .bold : .medium))
-                                .foregroundColor(selected ? t.onPrimaryContainer : t.onSurface)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 8)
-                                .background(selected ? t.primaryContainer : t.surfaceContainerHigh)
-                                .cornerRadius(16)
-                        }
-                    }
-                }
-            }
-            .padding(18)
-            
-            Divider()
-                .padding(.horizontal, 16)
-            
-            // 3. Outbound Node Row (main_active_node_row)
-            Button(action: { selectedTab = .nodes }) {
-                HStack(spacing: 14) {
-                    // Flag circle with checkmark badge
-                    ZStack(alignment: .bottomTrailing) {
-                        Text(appState.selectedNode?.flagEmoji ?? "🌐")
-                            .font(.system(size: 22))
-                            .frame(width: 44, height: 44)
-                            .background(colorScheme == .dark ? YuzuTheme.cardSurfaceElevated : Color.gray.opacity(0.1))
-                            .clipShape(Circle())
-                        
-                        Circle()
-                            .fill(YuzuTheme.successGreen)
-                            .frame(width: 14, height: 14)
-                            .overlay(
-                                Image(systemName: "checkmark")
-                                    .font(.system(size: 8, weight: .black))
-                                    .foregroundColor(.white)
-                            )
-                    }
-                    
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("ВЫХОДНОЙ УЗЕЛ")
-                            .font(.system(size: 11, weight: .bold))
-                            .foregroundColor(.secondary)
-                            .tracking(0.5)
-                        
-                        Text(appState.selectedNode?.name ?? "Выберите прокси-сервер")
-                            .font(.system(size: 15, weight: .bold))
-                            .foregroundColor(.primary)
-                            .lineLimit(1)
-                        
-                        HStack(spacing: 6) {
-                            if let node = appState.selectedNode {
-                                Text(node.type.displayName.uppercased())
-                                    .font(.system(size: 10, weight: .bold))
-                                    .foregroundColor(YuzuTheme.primaryYuzu)
-                                    .padding(.horizontal, 6)
-                                    .padding(.vertical, 2)
-                                    .background(YuzuTheme.primaryYuzu.opacity(0.12))
-                                    .cornerRadius(6)
-                                
-                                LatencyBadge(latency: node.latency, isTesting: node.isTesting)
-                            }
+                                .foregroundColor(t.onSurfaceVariant)
                         }
                     }
                     
                     Spacer()
                     
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundColor(.secondary)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(t.onSurfaceVariant)
                 }
-                .padding(18)
-            }
-            .buttonStyle(PlainButtonStyle())
-        }
-        .yuzuCard(elevation: 28)
-    }
-    
-    // MARK: - Quick Navigation Hub Tiles
-    private var quickNavigationHub: some View {
-        HStack(spacing: 12) {
-            // Routing Rules Tile
-            Button(action: { selectedTab = .rules }) {
-                HStack(spacing: 12) {
-                    ZStack {
-                        Circle()
-                            .fill(Color.blue.opacity(0.12))
-                            .frame(width: 38, height: 38)
-                        Image(systemName: "arrow.triangle.branch")
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundColor(.blue)
-                    }
-                    
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Маршруты")
-                            .font(.system(size: 14, weight: .bold))
-                            .foregroundColor(.primary)
-                        Text("\(appState.routingRules.count) активных")
-                            .font(.system(size: 11))
-                            .foregroundColor(.secondary)
-                    }
-                    
-                    Spacer()
-                }
-                .padding(14)
-                .yuzuCard(elevation: 20)
             }
             .buttonStyle(PlainButtonStyle())
             
-            // Telemetry / Activity Tile
-            Button(action: { selectedTab = .logs }) {
-                HStack(spacing: 12) {
+            if let sub = appState.activeSubscription, sub.totalBytes > 0 {
+                ProgressView(value: sub.usagePercentage)
+                    .accentColor(t.primary)
+                    .frame(height: 4)
+                    .clipShape(Capsule())
+            }
+            
+            // 2. Server Row
+            Button(action: { showingNodesSheet = true }) {
+                HStack(spacing: 14) {
                     ZStack {
                         Circle()
-                            .fill(Color.purple.opacity(0.12))
-                            .frame(width: 38, height: 38)
-                        Image(systemName: "waveform.path.ecg")
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundColor(.purple)
+                            .fill(t.surfaceContainerHigh)
+                            .frame(width: 40, height: 40)
+                        if let node = appState.selectedNode {
+                            Text(node.flagEmoji)
+                                .font(.system(size: 18))
+                        } else {
+                            Image(systemName: "globe")
+                                .font(.system(size: 17, weight: .medium))
+                                .foregroundColor(t.primary)
+                        }
                     }
                     
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Журнал")
-                            .font(.system(size: 14, weight: .bold))
-                            .foregroundColor(.primary)
-                        Text("\(appState.activeConnections.count) сокетов")
-                            .font(.system(size: 11))
-                            .foregroundColor(.secondary)
+                        Text("Сервер")
+                            .font(.system(size: 12))
+                            .foregroundColor(t.onSurfaceVariant)
+                        
+                        Text(appState.selectedNode?.name ?? "Выбрать сервер")
+                            .font(.system(size: 15, weight: .medium))
+                            .foregroundColor(t.onSurface)
+                            .lineLimit(1)
                     }
                     
                     Spacer()
+                    
+                    if let delay = appState.selectedNode?.latency, delay > 0 {
+                        Text("\(delay) мс")
+                            .font(.system(size: 12, weight: .medium, design: .monospaced))
+                            .foregroundColor(t.onSurfaceVariant)
+                    }
+                    
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(t.onSurfaceVariant)
                 }
-                .padding(14)
-                .yuzuCard(elevation: 20)
             }
             .buttonStyle(PlainButtonStyle())
+            
+            // 3. Full-width Refresh Pill Button
+            Button(action: {
+                Task {
+                    if let sub = appState.activeSubscription {
+                        _ = try? await appState.subManager.updateSubscription(sub)
+                    }
+                }
+            }) {
+                HStack(spacing: 8) {
+                    if appState.subManager.isUpdating {
+                        ProgressView()
+                            .progressViewStyle(CircularProgressViewStyle(tint: t.onSecondaryContainer))
+                            .scaleEffect(0.85)
+                    } else {
+                        Image(systemName: "arrow.triangle.2.circlepath")
+                            .font(.system(size: 14, weight: .semibold))
+                    }
+                    Text("Обновить")
+                        .font(.system(size: 14, weight: .semibold))
+                }
+                .foregroundColor(t.onSecondaryContainer)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+                .background(t.secondaryContainer)
+                .clipShape(Capsule())
+            }
+            
+            // 4. Mode 2-Segment Pill (Правила | Глобальный)
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Режим")
+                    .font(.system(size: 12))
+                    .foregroundColor(t.onSurfaceVariant)
+                
+                HStack(spacing: 0) {
+                    ForEach([TunnelRoutingMode.rule, TunnelRoutingMode.global], id: \.self) { mode in
+                        let selected = (appState.tunnel.currentMode == mode)
+                        Button(action: {
+                            withAnimation(.easeInOut(duration: 0.2)) {
+                                appState.tunnel.setRoutingMode(mode)
+                            }
+                        }) {
+                            Text(mode.title)
+                                .font(.system(size: 14, weight: selected ? .semibold : .regular))
+                                .foregroundColor(selected ? t.onSecondaryContainer : t.onSurface)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 10)
+                                .background(selected ? t.secondaryContainer : Color.clear)
+                        }
+                    }
+                }
+                .clipShape(Capsule())
+                .overlay(
+                    Capsule().stroke(t.outlineVariant, lineWidth: 1)
+                )
+            }
         }
+        .padding(18)
+        .background(t.surfaceContainerLow)
+        .cornerRadius(28)
+        .overlay(
+            RoundedRectangle(cornerRadius: 28)
+                .stroke(t.outlineVariant.opacity(0.25), lineWidth: 1)
+        )
     }
     
     // MARK: - Empty State
     private var emptyStateView: some View {
-        VStack(spacing: 20) {
-            ZStack {
-                Circle()
-                    .fill(YuzuTheme.citrusGradient.opacity(0.15))
-                    .frame(width: 140, height: 140)
-                
-                Image(systemName: "circle.grid.hex.fill")
-                    .font(.system(size: 64))
-                    .foregroundColor(YuzuTheme.primaryYuzu)
-            }
+        let t = theme.tokens(for: colorScheme)
+        return VStack(spacing: 20) {
+            M3ScallopCookieShape(lobes: 12, amplitude: 0.065)
+                .fill(t.secondaryContainer)
+                .frame(width: 140, height: 140)
+                .overlay(
+                    Image(systemName: "plus")
+                        .font(.system(size: 44, weight: .medium))
+                        .foregroundColor(t.onSecondaryContainer)
+                )
             
             VStack(spacing: 8) {
                 Text("Пока нет подписок")
-                    .font(.system(size: 20, weight: .bold, design: .rounded))
-                    .foregroundColor(.primary)
+                    .font(.system(size: 20, weight: .semibold, design: .rounded))
+                    .foregroundColor(t.onSurface)
                 
-                Text("Добавьте ссылку на подписку, чтобы настроить маршрутизацию и загрузить серверы.")
+                Text("Добавьте ссылку на подписку, чтобы загрузить серверы и настроить подключение.")
                     .font(.system(size: 14))
-                    .foregroundColor(.secondary)
+                    .foregroundColor(t.onSurfaceVariant)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 24)
             }
@@ -493,41 +347,23 @@ public struct HomeView: View {
             Button(action: { showingSubSheet = true }) {
                 HStack(spacing: 8) {
                     Image(systemName: "plus")
-                        .font(.system(size: 14, weight: .bold))
+                        .font(.system(size: 14, weight: .semibold))
                     Text("Добавить подписку")
-                        .font(.system(size: 15, weight: .bold))
+                        .font(.system(size: 15, weight: .semibold))
                 }
-                .foregroundColor(.white)
+                .foregroundColor(t.onPrimary)
                 .padding(.horizontal, 28)
                 .padding(.vertical, 14)
-                .background(YuzuTheme.primaryYuzu)
-                .cornerRadius(24)
-                .shadow(color: YuzuTheme.primaryYuzu.opacity(0.3), radius: 8, x: 0, y: 4)
+                .background(t.primary)
+                .clipShape(Capsule())
             }
-            .padding(.top, 10)
+            .padding(.top, 8)
         }
         .padding(.vertical, 40)
     }
     
-    // MARK: - Helpers
     private var statusTitleRu: String {
-        if isConnecting {
-            return "Подключаем…"
-        } else if isConnected {
-            return "Подключено"
-        } else {
-            return "Отключено"
-        }
-    }
-    
-    private var statusColor: Color {
-        if isConnecting {
-            return YuzuTheme.warningAmber
-        } else if isConnected {
-            return YuzuTheme.successGreen
-        } else {
-            return .secondary
-        }
+        appState.tunnel.status.titleRu
     }
     
     private func toggleConnection() {
