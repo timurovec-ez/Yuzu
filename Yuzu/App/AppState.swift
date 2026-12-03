@@ -25,7 +25,6 @@ public final class AppState: ObservableObject {
         }
         
         loadDefaultRules()
-        loadDemoConnections()
     }
     
     public func selectNode(_ node: ProxyNode) {
@@ -77,15 +76,6 @@ public final class AppState: ObservableObject {
             RoutingRule(type: .geoip, payload: "RU", action: .direct),
             RoutingRule(type: .geoip, payload: "CN", action: .direct),
             RoutingRule(type: .match, payload: "Final Fallback", action: .proxy)
-        ]
-    }
-    
-    private func loadDemoConnections() {
-        self.activeConnections = [
-            ConnectionLog(host: "api.telegram.org", port: 443, rule: "DOMAIN-KEYWORD", outbound: "🇩🇪 Frankfurt", uploadBytes: 12400, downloadBytes: 95400),
-            ConnectionLog(host: "gateway.discord.gg", port: 443, rule: "MATCH", outbound: "🇩🇪 Frankfurt", uploadBytes: 4200, downloadBytes: 31200),
-            ConnectionLog(host: "youtubei.googleapis.com", port: 443, rule: "DOMAIN-KEYWORD", outbound: "🇩🇪 Frankfurt", uploadBytes: 154000, downloadBytes: 4200000),
-            ConnectionLog(host: "yandex.ru", port: 443, rule: "GEOIP:RU", outbound: "DIRECT", uploadBytes: 8500, downloadBytes: 64200)
         ]
     }
 }

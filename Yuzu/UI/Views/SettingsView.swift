@@ -63,7 +63,7 @@ public struct SettingsView: View {
                             .background(Color.gray.opacity(0.08))
                             .cornerRadius(8)
                         
-                        Text("Стабильный SHA-256 отпечаток устройства по стандарту Mikan Panel. Автоматически передается в заголовке x-hwid при загрузке подписок и запросах к серверу.")
+                        Text("Стабильный SHA-256 отпечаток устройства. Автоматически передается в заголовке x-hwid при загрузке подписок и запросах к серверу.")
                             .font(.system(size: 11))
                             .foregroundColor(.secondary)
                     }
@@ -232,12 +232,8 @@ public struct SettingsView: View {
                                 .cornerRadius(6)
                         }
                         
-                        Text("Yuzu — независимый iOS-клиент на базе экосистемы ядра Citrus с открытым исходным кодом. Полностью совместим с Mikan Panel, Action Button и Dynamic Island.")
+                        Text("Yuzu — независимый iOS-клиент на базе ядра Citrus с открытым исходным кодом.")
                             .font(.system(size: 13))
-                            .foregroundColor(.secondary)
-                        
-                        Text("Назван в гармонии с японской цитрусовой традицией (Yuzu, Mikan, Kabosu), с оригинальным кодом и собственным брендингом.")
-                            .font(.system(size: 12))
                             .foregroundColor(.secondary)
                     }
                     .padding(.vertical, 4)

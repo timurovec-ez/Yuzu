@@ -66,7 +66,7 @@ public struct DeviceIdentity {
             Self.headerVerOs: osVersion,
             Self.headerDeviceModel: deviceModel,
             Self.headerAppVersion: appVersion,
-            "User-Agent": "MikanApp/1.0.0 (iOS \(osVersion); \(deviceModel); HWID \(hwid)) ClashMeta/1.18.0 Yuzu/\(appVersion)"
+            "User-Agent": "Yuzu/\(appVersion) (iOS \(osVersion); \(deviceModel); HWID \(hwid)) mihomo/1.19.32"
         ]
     }
     

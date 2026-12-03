@@ -17,13 +17,19 @@ public struct SubscriptionsView: View {
             List {
                 Section(header: Text("Добавить подписку")) {
                     VStack(alignment: .leading, spacing: 10) {
-                        TextField("Ссылка на подписку Mikan, Clash или Sing-box...", text: $inputUrl)
+                        TextField("Ссылка на подписку (URL)...", text: $inputUrl)
                             .font(.system(size: 14))
                             .autocapitalization(.none)
                             .disableAutocorrection(true)
                         
                         TextField("Пользовательское название (необязательно)", text: $customName)
                             .font(.system(size: 14))
+                        
+                        if let error = errorMessage {
+                            Text(error)
+                                .font(.system(size: 12))
+                                .foregroundColor(.red)
+                        }
                         
                         HStack(spacing: 12) {
                             Button(action: importFromClipboard) {
@@ -113,6 +119,10 @@ public struct SubscriptionsView: View {
                             for idx in indexSet {
                                 let sub = appState.subManager.subscriptions[idx]
                                 appState.subManager.deleteSubscription(id: sub.id)
+                                if appState.activeSubscription?.id == sub.id {
+                                    appState.activeSubscription = appState.subManager.subscriptions.first
+                                    appState.selectedNode = appState.activeSubscription?.nodes.first
+                                }
                             }
                         }
                     }
@@ -133,6 +143,7 @@ public struct SubscriptionsView: View {
     }
     
     private func addSubscription() {
+        errorMessage = nil
         Task {
             do {
                 try await appState.subManager.addSubscription(url: inputUrl, customName: customName)

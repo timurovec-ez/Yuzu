@@ -495,7 +495,7 @@ public struct HomeView: View {
                     .font(.system(size: 20, weight: .bold, design: .rounded))
                     .foregroundColor(.primary)
                 
-                Text("Добавьте подписку Mikan или Clash, чтобы настроить маршрутизацию и загрузить серверы.")
+                Text("Добавьте ссылку на подписку, чтобы настроить маршрутизацию и загрузить серверы.")
                     .font(.system(size: 14))
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)

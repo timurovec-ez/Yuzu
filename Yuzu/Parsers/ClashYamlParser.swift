@@ -40,7 +40,7 @@ public final class ClashYamlParser {
                 }
                 
                 // Parse line "- name: ..." or "- {name: ...}"
-                let entry = trimmed.replacingOccurrences(of: "- ", with: "")
+                let entry = String(trimmed.dropFirst(2)).trimmingCharacters(in: .whitespaces)
                 if entry.starts(with: "{") && entry.hasSuffix("}") {
                     parseInlineDict(entry, into: &currentNodeDict)
                     if let node = buildNode(from: currentNodeDict) {
@@ -100,6 +100,7 @@ public final class ClashYamlParser {
         case "ss", "shadowsocks": type = .shadowsocks
         case "hysteria2", "hy2": type = .hysteria2
         case "tuic": type = .tuic
+        case "anytls": type = .anytls
         case "wireguard": type = .wireguard
         case "socks5": type = .socks5
         case "http": type = .http
