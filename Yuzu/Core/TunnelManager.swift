@@ -130,6 +130,7 @@ public final class TunnelManager: ObservableObject {
             isStartingOrStopping = false
             SpeedMonitor.shared.startMonitoring()
             fetchPublicIP()
+            fetchExtensionLogs()
             updateWidgetSharedState(connected: true)
             if #available(iOS 16.1, *) {
                 LiveActivityManager.shared.startLiveActivity(node: activeNode, ipAddress: ipAddress)
@@ -288,6 +289,25 @@ public final class TunnelManager: ObservableObject {
         if status.isConnected {
             Task {
                 // Hot reload mode
+            }
+        }
+    }
+    
+    public func fetchExtensionLogs(completion: (([String]) -> Void)? = nil) {
+        guard let session = providerManager?.connection as? NETunnelProviderSession,
+              let msg = "logs".data(using: .utf8) else {
+            completion?([])
+            return
+        }
+        try? session.sendProviderMessage(msg) { data in
+            guard let data = data, let text = String(data: data, encoding: .utf8) else {
+                completion?([])
+                return
+            }
+            let lines = text.components(separatedBy: .newlines).filter { !$0.isEmpty }
+            DispatchQueue.main.async {
+                LogManager.shared.mergeExtensionLines(lines)
+                completion?(lines)
             }
         }
     }

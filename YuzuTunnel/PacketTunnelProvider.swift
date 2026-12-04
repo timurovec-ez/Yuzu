@@ -69,6 +69,9 @@ open class PacketTunnelProvider: NEPacketTunnelProvider {
         if message == "status" {
             let response = "running".data(using: .utf8)
             completionHandler?(response)
+        } else if message == "logs" {
+            let text = LogManager.shared.entries.suffix(150).joined(separator: "\n")
+            completionHandler?(text.data(using: .utf8))
         } else {
             completionHandler?(nil)
         }

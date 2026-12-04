@@ -39,6 +39,7 @@ public struct ConnectionsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .onAppear {
                 logManager.reload()
+                appState.tunnel.fetchExtensionLogs()
             }
         }
     }
@@ -48,6 +49,7 @@ public struct ConnectionsView: View {
             HStack(spacing: 10) {
                 Button(action: {
                     logManager.reload()
+                    appState.tunnel.fetchExtensionLogs()
                 }) {
                     Label("Обновить", systemImage: "arrow.clockwise")
                         .font(.system(size: 12, weight: .bold))

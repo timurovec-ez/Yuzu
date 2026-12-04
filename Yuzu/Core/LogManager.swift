@@ -64,6 +64,29 @@ public final class LogManager: ObservableObject {
         }
     }
     
+    public func mergeExtensionLines(_ extLines: [String]) {
+        guard !extLines.isEmpty else { return }
+        queue.async { [weak self] in
+            guard let self = self, let url = self.logFileURL else { return }
+            var currentLines: [String] = []
+            if let existing = try? String(contentsOf: url, encoding: .utf8) {
+                currentLines = existing.components(separatedBy: .newlines).filter { !$0.isEmpty }
+            }
+            let existingSet = Set(currentLines)
+            let newLines = extLines.filter { !existingSet.contains($0) }
+            guard !newLines.isEmpty else { return }
+            currentLines.append(contentsOf: newLines)
+            if currentLines.count > self.maxLines {
+                currentLines = Array(currentLines.suffix(self.maxLines))
+            }
+            let text = currentLines.joined(separator: "\n") + "\n"
+            try? text.write(to: url, atomically: true, encoding: .utf8)
+            DispatchQueue.main.async {
+                self.entries = currentLines
+            }
+        }
+    }
+    
     public func clear() {
         queue.async { [weak self] in
             guard let self = self, let url = self.logFileURL else { return }
