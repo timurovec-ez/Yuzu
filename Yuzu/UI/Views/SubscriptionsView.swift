@@ -34,6 +34,8 @@ public struct SubscriptionsView: View {
                             TextField("Ссылка на подписку (URL)...", text: $inputUrl)
                                 .font(.system(size: 14))
                                 .foregroundColor(t.onSurface)
+                                .keyboardType(.URL)
+                                .textContentType(.URL)
                                 .autocapitalization(.none)
                                 .disableAutocorrection(true)
                                 .padding(.horizontal, 14)
@@ -240,8 +242,16 @@ public struct SubscriptionsView: View {
     }
     
     private func importFromClipboard() {
-        if let clip = UIPasteboard.general.string {
-            self.inputUrl = clip.trimmingCharacters(in: .whitespacesAndNewlines)
+        errorMessage = nil
+        let pb = UIPasteboard.general
+        if let str = pb.string?.trimmingCharacters(in: .whitespacesAndNewlines), !str.isEmpty {
+            self.inputUrl = str
+        } else if let urlStr = pb.url?.absoluteString.trimmingCharacters(in: .whitespacesAndNewlines), !urlStr.isEmpty {
+            self.inputUrl = urlStr
+        } else if let first = pb.strings?.first?.trimmingCharacters(in: .whitespacesAndNewlines), !first.isEmpty {
+            self.inputUrl = first
+        } else {
+            self.errorMessage = "Буфер обмена пуст или доступ к нему ограничен в Настройках iOS → Yuzu."
         }
     }
     
