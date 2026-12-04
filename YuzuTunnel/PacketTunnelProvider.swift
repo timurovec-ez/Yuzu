@@ -12,7 +12,7 @@ open class PacketTunnelProvider: NEPacketTunnelProvider {
         // 1. Setup IPv4 TUN Network Settings
         let tunnelNetworkSettings = NEPacketTunnelNetworkSettings(tunnelRemoteAddress: "198.18.0.1")
         
-        let ipv4Settings = NEIPv4Settings(addresses: ["198.18.0.1"], subnetMasks: ["255.255.0.0"])
+        let ipv4Settings = NEIPv4Settings(addresses: ["198.18.0.2"], subnetMasks: ["255.255.255.252"])
         ipv4Settings.includedRoutes = [NEIPv4Route.default()]
         
         // Exclude local area networks
@@ -24,13 +24,13 @@ open class PacketTunnelProvider: NEPacketTunnelProvider {
         ]
         tunnelNetworkSettings.ipv4Settings = ipv4Settings
         
-        // 2. DNS Settings
-        let dnsSettings = NEDNSSettings(servers: ["198.18.0.1", "1.1.1.1", "8.8.8.8"])
+        // 2. DNS Settings (routed into TUN so Citrus DNS/Fake-IP handles queries)
+        let dnsSettings = NEDNSSettings(servers: ["198.18.0.1"])
         dnsSettings.matchDomains = [""]
         tunnelNetworkSettings.dnsSettings = dnsSettings
         
         // 3. Set MTU
-        tunnelNetworkSettings.mtu = 9000
+        tunnelNetworkSettings.mtu = 4096
         
         setTunnelNetworkSettings(tunnelNetworkSettings) { [weak self] error in
             if let error = error {

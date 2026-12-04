@@ -18,137 +18,209 @@ public struct SettingsView: View {
     public var body: some View {
         let t = theme.tokens(for: colorScheme)
         return NavigationView {
-            List {
-                // 1. Приложение (Тема и Диагностика)
-                Section(header: Text("Приложение")) {
-                    NavigationLink(destination: ThemeAppearanceView()) {
-                        HStack(spacing: 12) {
-                            Image(systemName: "paintpalette.fill")
-                                .foregroundColor(t.primary)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Тема")
-                                    .font(.system(size: 15, weight: .medium))
-                                Text("\(theme.palette.titleRu) · \(theme.darkMode.titleRu)\(theme.trueBlack ? " · AMOLED" : "")")
-                                    .font(.system(size: 12))
-                                    .foregroundColor(.secondary)
-                            }
-                        }
-                        .padding(.vertical, 2)
-                    }
-                    
-                    NavigationLink(destination: ConnectionsView(appState: appState)) {
-                        HStack(spacing: 12) {
-                            Image(systemName: "waveform.path.ecg")
-                                .foregroundColor(t.primary)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Журнал и диагностика")
-                                    .font(.system(size: 15, weight: .medium))
-                                Text("Логи ядра, туннеля и активные сокеты")
-                                    .font(.system(size: 12))
-                                    .foregroundColor(.secondary)
-                            }
-                        }
-                        .padding(.vertical, 2)
-                    }
-                }
+            ZStack {
+                t.background
+                    .ignoresSafeArea()
                 
-                // 2. Идентификация устройства (HWID)
-                Section(header: Text("HWID устройства")) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            Text("Идентификатор (x-hwid)")
-                                .font(.system(size: 14, weight: .semibold))
-                            
-                            Spacer()
-                            
-                            Button(action: {
-                                UIPasteboard.general.string = identity.hwid
-                                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                                withAnimation { isHwidCopied = true }
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                                    withAnimation { isHwidCopied = false }
-                                }
-                            }) {
-                                HStack(spacing: 4) {
-                                    Image(systemName: isHwidCopied ? "checkmark" : "doc.on.doc")
-                                        .font(.system(size: 11, weight: .bold))
-                                    Text(isHwidCopied ? "Скопировано" : "Копировать")
-                                        .font(.system(size: 12, weight: .semibold))
-                                }
-                                .foregroundColor(isHwidCopied ? YuzuTheme.successGreen : t.onSecondaryContainer)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 5)
-                                .background(isHwidCopied ? YuzuTheme.successGreen.opacity(0.15) : t.secondaryContainer)
-                                .clipShape(Capsule())
-                            }
-                            .buttonStyle(BorderlessButtonStyle())
-                        }
+                ScrollView(showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 18) {
+                        // 1. ПРИЛОЖЕНИЕ
+                        sectionLabel("ПРИЛОЖЕНИЕ", tokens: t)
                         
-                        Text(identity.hwid)
-                            .font(.system(size: 11, design: .monospaced))
-                            .foregroundColor(.secondary)
-                            .lineLimit(2)
-                            .padding(8)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Color.gray.opacity(0.08))
-                            .cornerRadius(8)
+                        VStack(spacing: 0) {
+                            NavigationLink(destination: ThemeAppearanceView()) {
+                                settingsRow(
+                                    icon: "paintpalette.fill",
+                                    title: "Тема",
+                                    subtitle: "\(theme.palette.titleRu) · \(theme.darkMode.titleRu)\(theme.trueBlack ? " · AMOLED" : "")",
+                                    tokens: t
+                                )
+                            }
+                            .buttonStyle(PlainButtonStyle())
+                            
+                            Divider().padding(.leading, 52)
+                            
+                            NavigationLink(destination: ConnectionsView(appState: appState)) {
+                                settingsRow(
+                                    icon: "waveform.path.ecg",
+                                    title: "Журнал и диагностика",
+                                    subtitle: "Логи ядра, туннеля и активные сокеты",
+                                    tokens: t
+                                )
+                            }
+                            .buttonStyle(PlainButtonStyle())
+                        }
+                        .background(t.surfaceContainer)
+                        .cornerRadius(22)
+                        
+                        // 2. HWID УСТРОЙСТВА
+                        sectionLabel("HWID УСТРОЙСТВА", tokens: t)
+                        
+                        VStack(alignment: .leading, spacing: 10) {
+                            HStack {
+                                Text("Идентификатор (x-hwid)")
+                                    .font(.system(size: 14, weight: .semibold))
+                                    .foregroundColor(t.onSurface)
+                                
+                                Spacer()
+                                
+                                Button(action: {
+                                    UIPasteboard.general.string = identity.hwid
+                                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                                    withAnimation { isHwidCopied = true }
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                                        withAnimation { isHwidCopied = false }
+                                    }
+                                }) {
+                                    HStack(spacing: 4) {
+                                        Image(systemName: isHwidCopied ? "checkmark" : "doc.on.doc")
+                                            .font(.system(size: 11, weight: .bold))
+                                        Text(isHwidCopied ? "Скопировано" : "Копировать")
+                                            .font(.system(size: 12, weight: .semibold))
+                                    }
+                                    .foregroundColor(isHwidCopied ? YuzuTheme.successGreen : t.onSecondaryContainer)
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 6)
+                                    .background(isHwidCopied ? YuzuTheme.successGreen.opacity(0.15) : t.secondaryContainer)
+                                    .clipShape(Capsule())
+                                }
+                            }
+                            
+                            Text(identity.hwid)
+                                .font(.system(size: 11, design: .monospaced))
+                                .foregroundColor(t.onSurfaceVariant)
+                                .lineLimit(2)
+                                .padding(10)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .background(t.surfaceContainerHigh)
+                                .cornerRadius(12)
+                            
+                            HStack {
+                                Text("\(identity.deviceModel) · \(identity.deviceOS) \(identity.osVersion)")
+                                    .font(.system(size: 12))
+                                    .foregroundColor(t.onSurfaceVariant)
+                                Spacer()
+                            }
+                        }
+                        .padding(16)
+                        .background(t.surfaceContainer)
+                        .cornerRadius(22)
+                        
+                        // 3. ПАРАМЕТРЫ VPN
+                        sectionLabel("ПАРАМЕТРЫ VPN", tokens: t)
+                        
+                        VStack(spacing: 0) {
+                            Toggle("Обход локальной сети (LAN)", isOn: $bypassLAN)
+                                .font(.system(size: 15))
+                                .foregroundColor(t.onSurface)
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 12)
+                            
+                            Divider().padding(.leading, 16)
+                            
+                            Toggle("Блокировка IPv6", isOn: $blockIPv6)
+                                .font(.system(size: 15))
+                                .foregroundColor(t.onSurface)
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 12)
+                            
+                            Divider().padding(.leading, 16)
+                            
+                            HStack {
+                                Text("DNS серверы")
+                                    .font(.system(size: 15))
+                                    .foregroundColor(t.onSurface)
+                                Spacer()
+                                TextField("1.1.1.1, 8.8.8.8", text: $dnsServer)
+                                    .multilineTextAlignment(.trailing)
+                                    .font(.system(size: 13, design: .monospaced))
+                                    .foregroundColor(t.onSurfaceVariant)
+                            }
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 12)
+                        }
+                        .background(t.surfaceContainer)
+                        .cornerRadius(22)
+                        
+                        // 4. О ПРИЛОЖЕНИИ
+                        sectionLabel("О ПРИЛОЖЕНИИ", tokens: t)
+                        
+                        VStack(spacing: 0) {
+                            HStack {
+                                Text("Версия приложения")
+                                    .font(.system(size: 15))
+                                    .foregroundColor(t.onSurface)
+                                Spacer()
+                                Text("\(YuzuConstants.version) (\(YuzuConstants.buildNumber))")
+                                    .font(.system(size: 13, design: .monospaced))
+                                    .foregroundColor(t.onSurfaceVariant)
+                            }
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 13)
+                            
+                            Divider().padding(.leading, 16)
+                            
+                            HStack {
+                                Text("Версия ядра")
+                                    .font(.system(size: 15))
+                                    .foregroundColor(t.onSurface)
+                                Spacer()
+                                Text("Citrus (Mihomo)")
+                                    .font(.system(size: 13, design: .monospaced))
+                                    .foregroundColor(t.onSurfaceVariant)
+                            }
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 13)
+                        }
+                        .background(t.surfaceContainer)
+                        .cornerRadius(22)
                     }
-                    .padding(.vertical, 4)
-                    
-                    HStack {
-                        Text("Модель")
-                        Spacer()
-                        Text(identity.deviceModel)
-                            .font(.system(size: 13, design: .monospaced))
-                            .foregroundColor(.secondary)
-                    }
-                    
-                    HStack {
-                        Text("Система")
-                        Spacer()
-                        Text("\(identity.deviceOS) \(identity.osVersion)")
-                            .font(.system(size: 13, design: .monospaced))
-                            .foregroundColor(.secondary)
-                    }
-                }
-                
-                // 3. Маршрутизация и сеть
-                Section(header: Text("Параметры VPN")) {
-                    Toggle("Обход локальной сети (LAN)", isOn: $bypassLAN)
-                    Toggle("Блокировка IPv6", isOn: $blockIPv6)
-                    
-                    HStack {
-                        Text("DNS серверы")
-                        Spacer()
-                        TextField("1.1.1.1, 8.8.8.8", text: $dnsServer)
-                            .multilineTextAlignment(.trailing)
-                            .font(.system(size: 14, design: .monospaced))
-                    }
-                }
-                
-                // 4. О приложении
-                Section(header: Text("О приложении")) {
-                    HStack {
-                        Text("Приложение")
-                        Spacer()
-                        Text("\(YuzuConstants.appName) \(YuzuConstants.version) (\(YuzuConstants.buildNumber))")
-                            .font(.system(size: 13, design: .monospaced))
-                            .foregroundColor(.secondary)
-                    }
-                    
-                    HStack {
-                        Text("Ядро")
-                        Spacer()
-                        Text("Citrus (Mihomo)")
-                            .font(.system(size: 13, design: .monospaced))
-                            .foregroundColor(.secondary)
-                    }
+                    .padding(.horizontal, 18)
+                    .padding(.top, 10)
+                    .padding(.bottom, 110)
                 }
             }
-            .listStyle(InsetGroupedListStyle())
             .navigationTitle("Настройки")
-            .navigationBarTitleDisplayMode(.inline)
+            .navigationBarTitleDisplayMode(.large)
         }
+    }
+    
+    private func sectionLabel(_ title: String, tokens t: M3ColorTokens) -> some View {
+        Text(title)
+            .font(.system(size: 11, weight: .semibold))
+            .foregroundColor(t.onSurfaceVariant)
+            .tracking(0.8)
+            .padding(.horizontal, 6)
+    }
+    
+    private func settingsRow(icon: String, title: String, subtitle: String, tokens t: M3ColorTokens) -> some View {
+        HStack(spacing: 14) {
+            ZStack {
+                Circle()
+                    .fill(t.surfaceContainerHigh)
+                    .frame(width: 36, height: 36)
+                Image(systemName: icon)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundColor(t.primary)
+            }
+            
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundColor(t.onSurface)
+                Text(subtitle)
+                    .font(.system(size: 12))
+                    .foregroundColor(t.onSurfaceVariant)
+            }
+            
+            Spacer()
+            
+            Image(systemName: "chevron.right")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundColor(t.onSurfaceVariant)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
     }
 }
 
@@ -190,7 +262,7 @@ public struct ThemeAppearanceView: View {
                 )
                 
                 // 2. Palette Section
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text("Цвет темы")
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(t.onSurface)
@@ -244,7 +316,6 @@ public struct ThemeAppearanceView: View {
             }
         }) {
             VStack(spacing: 10) {
-                // 4-quadrant Mikan pie swatch
                 ZStack {
                     Circle()
                         .fill(palDark.bg)

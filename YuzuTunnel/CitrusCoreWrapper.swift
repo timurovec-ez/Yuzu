@@ -75,17 +75,40 @@ public final class CitrusCoreWrapper: NSObject {
     }
     
     private func injectTunConfig(into yaml: String, fd: Int32) -> String {
-        guard fd > 0 else { return yaml }
+        guard fd > 0 else {
+            LogManager.shared.log("[CitrusCore] Invalid TUN fd (\(fd))", level: "ERROR")
+            return yaml
+        }
+        // Strip any existing top-level tun: block from subscription YAML
+        var filtered: [String] = []
+        var skippingTun = false
+        for line in yaml.components(separatedBy: .newlines) {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            if !line.hasPrefix(" ") && !line.hasPrefix("\t") && trimmed.hasPrefix("tun:") {
+                skippingTun = true
+                continue
+            }
+            if skippingTun {
+                if !line.isEmpty && !line.hasPrefix(" ") && !line.hasPrefix("\t") {
+                    skippingTun = false
+                } else {
+                    continue
+                }
+            }
+            filtered.append(line)
+        }
         let tunBlock = """
         tun:
           enable: true
           file-descriptor: \(fd)
           stack: gvisor
           auto-route: false
-          auto-detect-interface: false
+          auto-detect-interface: true
+          dns-hijack:
+            - any:53
         
         """
-        return tunBlock + yaml
+        return tunBlock + filtered.joined(separator: "\n")
     }
     
     private func readPacketsLoop() {
